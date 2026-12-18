@@ -1,0 +1,60 @@
+name: Build and Deploy HERMES Documentation
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "docs/**"
+      - "zensical.toml"
+      - "references.bib"
+      - "requirements.txt"
+      - "scripts/**"
+      - ".github/workflows/docs-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Zensical
+        run: python -m pip install --no-cache-dir -r requirements.txt
+
+      - name: Verify citations, math, links, and hygiene
+        run: |
+          python scripts/resolve_citations.py --check
+          python scripts/lint_docs.py --scan-portal docs
+
+      - name: Build static site
+        run: zensical build --clean --strict
+
+      - name: Verify built HTML subpath & asset integrity
+        run: python scripts/lint_docs.py --check-site site docs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,4 @@
+# Pin Zensical static site generator (MIT license)
+# Standard POSIX filesystems: python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# FAT32/exFAT workspaces: use HERMES_DOCS_VENV=/tmp/hermes_docs_venv
+zensical==0.1.6

@@ -1,0 +1,171 @@
+[project]
+site_name = "HERMES Studio"
+site_url = "https://soukot.github.io/HERMES-Studio/"
+site_description = "3D Discrete Event, Conveyor, and Pedestrian Crowd Simulation powered by Julia and Godot 4."
+site_author = "HERMES Engineering"
+copyright = "Copyright &copy; 2026 HERMES Engineering"
+repo_url = "https://github.com/SouKot/HERMES-Studio"
+repo_name = "SouKot/HERMES-Studio"
+edit_uri = "edit/main/docs/"
+
+nav = [
+  { "Home" = "index.md" },
+  {
+    "Getting Started" = [
+      "getting-started/installation.md",
+      "getting-started/first-5-minutes.md",
+    ]
+  },
+  {
+    "Studio Guide" = [
+      "studio-guide/index.md",
+      "studio-guide/workspace-and-viewports.md",
+      "studio-guide/catalog-and-components.md",
+      "studio-guide/inspector-and-properties.md",
+      "studio-guide/flow-graphs-and-subgraphs.md",
+      "studio-guide/charts-and-live-telemetry.md",
+      "studio-guide/script-studio-and-repl.md",
+      "studio-guide/verification-dossier-builder.md",
+      "studio-guide/keyboard-shortcuts.md",
+    ]
+  },
+  {
+    "Tutorials" = [
+      "tutorials/index.md",
+      "tutorials/01-manufacturing-cell-gui.md",
+      "tutorials/02-hermesapi-routing-and-conveyors.md",
+      "tutorials/03-coupled-crowd-des-terminal.md",
+    ]
+  },
+  {
+    "HermesAPI" = [
+      "scripting/index.md",
+      "scripting/execution-model.md",
+      "scripting/cookbook.md",
+      {
+        "API Reference (279 Helpers)" = [
+          "scripting/api/index.md",
+          "scripting/api/core.md",
+          "scripting/api/des.md",
+          "scripting/api/crowd.md",
+          "scripting/api/fluid.md",
+          "scripting/api/studio_fx.md",
+          "scripting/api/verification.md",
+        ]
+      },
+    ]
+  },
+  {
+    "Verification & Math" = [
+      "verification/index.md",
+      "verification/math-formulations.md",
+      "verification/des-verification.md",
+      "verification/crowd-verification.md",
+      "verification/experimental-fire-scope.md",
+    ]
+  },
+  {
+    "Benchmarks" = [
+      "benchmarks/index.md",
+      "benchmarks/crowd-scaling.md",
+    ]
+  },
+  {
+    "Troubleshooting" = [
+      "troubleshooting/index.md",
+    ]
+  },
+]
+
+extra_css = ["stylesheets/hermes.css"]
+extra_javascript = [
+  "javascripts/mathjax.js",
+  "https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js",
+]
+
+[project.theme]
+language = "en"
+features = [
+  "announce.dismiss",
+  "content.code.annotate",
+  "content.code.copy",
+  "content.code.select",
+  "content.footnote.tooltips",
+  "content.tabs.link",
+  "content.tooltips",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+  "search.suggest",
+]
+
+[project.theme.icon]
+repo = "fontawesome/brands/github"
+
+[project.theme.font]
+text = "Inter"
+code = "JetBrains Mono"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "lucide/sun-moon"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "custom"
+accent = "custom"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to system preference"
+
+[[project.extra.social]]
+icon = "fontawesome/brands/github"
+link = "https://github.com/SouKot/HERMES-Studio"
+name = "HERMES Studio on GitHub"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.arithmatex.generic = true
+pymdownx.betterem = {}
+pymdownx.caret = {}
+pymdownx.details = {}
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.keys = {}
+pymdownx.mark = {}
+pymdownx.smartsymbols = {}
+pymdownx.snippets = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true
+pymdownx.tilde = {}

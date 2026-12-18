@@ -1,0 +1,174 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t01_cell_completed",
+    "name": "Tutorial 1 Completed: 3-Stage Manufacturing Cell & Bottleneck Study",
+    "author": "HERMES Documentation",
+    "description": "Completed 3-stage manufacturing cell with Source_Raw, dual-spindle CNC, Zero-Pressure Accumulating transfer conveyor, Assembly/QA station with MTBF/MTTR breakdowns, Sink_Finished, and Chart_CellKPIs."
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 600.0,
+    "max_duration": 7200.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "abm_config": {
+    "enabled": false,
+    "model_name": "SFM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_0",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.5,
+        "visible": true
+      }
+    ],
+    "bounds": [-30.0, -20.0, 0.0, 30.0, 20.0, 10.0]
+  },
+  "elements": [
+    {
+      "id": "Source_Raw",
+      "name": "Raw Parts Infeed",
+      "kind": "source",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-18.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.5, 2.0, 1.2]},
+      "editor": {"graph_position": [-360.0, 0.0], "collapsed": false, "color": "#f39c12", "notes": "Poisson arrivals (mean 3.0 s)"},
+      "properties": {"interarrival_time": {"type": "exponential", "mean": 3.0}, "priority": 0},
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_CNC",
+      "name": "CNC Staging Buffer",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-12.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.5, 2.0, 0.8]},
+      "editor": {"graph_position": [-250.0, 0.0], "collapsed": false, "color": "#3498db", "notes": "FIFO input buffer"},
+      "properties": {"capacity": 40, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_CNC",
+      "name": "CNC Machining Center (c=2)",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-7.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.2, 1.8]},
+      "editor": {"graph_position": [-140.0, 0.0], "collapsed": false, "color": "#e67e22", "notes": "Dual-spindle CNC station"},
+      "properties": {"servers": 2, "service_time": {"type": "triangular", "min": 3.0, "mode": 4.5, "max": 6.5}, "failure_model": "None"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Conveyor_Transfer",
+      "name": "ZPA Transfer Conveyor",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-0.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [6.0, 1.2, 0.8]},
+      "editor": {"graph_position": [-10.0, 0.0], "collapsed": false, "color": "#2ecc71", "notes": "Zero-Pressure Accumulating belt"},
+      "properties": {"conveyor_mode": "accumulating", "speed": 1.5, "length": 6.0, "capacity": 8},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_Assembly",
+      "name": "Assembly Staging Queue",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.5, 2.0, 0.8]},
+      "editor": {"graph_position": [120.0, 0.0], "collapsed": false, "color": "#3498db", "notes": "Buffers items ahead of Assembly"},
+      "properties": {"capacity": 40, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_Assembly",
+      "name": "Assembly & Vision QA Station",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [11.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.2, 1.8]},
+      "editor": {"graph_position": [230.0, 0.0], "collapsed": false, "color": "#e67e22", "notes": "Bottleneck stage with MTBF/MTTR failures"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "exponential", "mean": 2.2},
+        "failure_model": "MTBF_MTTR",
+        "mtbf": 120.0,
+        "mttr": 15.0
+      },
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Sink_Finished",
+      "name": "Finished Goods Dock",
+      "kind": "sink",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [17.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.5, 2.0, 1.2]},
+      "editor": {"graph_position": [340.0, 0.0], "collapsed": false, "color": "#e74c3c", "notes": "Completed cell output"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Chart_CellKPIs",
+      "name": "Cell Utilization & Queue Telemetry",
+      "kind": "chart_station",
+      "library": "SimElements/Instrumentation",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [0.0, 8.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 2.0, 1.5]},
+      "editor": {"graph_position": [0.0, 160.0], "collapsed": false, "color": "#38bdf8", "notes": "Streams WIP, utilization & throughput to SimPlot"},
+      "properties": {"chart_type": "timeseries", "title": "Manufacturing Cell KPIs"},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "Source_Raw", "source_port": "flow_out", "target_element": "Queue_CNC", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c2", "source_element": "Queue_CNC", "source_port": "flow_out", "target_element": "Server_CNC", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c3", "source_element": "Server_CNC", "source_port": "flow_out", "target_element": "Conveyor_Transfer", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c4", "source_element": "Conveyor_Transfer", "source_port": "flow_out", "target_element": "Queue_Assembly", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c5", "source_element": "Queue_Assembly", "source_port": "flow_out", "target_element": "Server_Assembly", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c6", "source_element": "Server_Assembly", "source_port": "flow_out", "target_element": "Sink_Finished", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1}
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {"is_valid": true, "diagnostic_count": 0, "validator_version": "1.0.0", "diagnostics": []},
+  "product": {"name": "Machined Part", "mesh_type": "box", "color": [0.25, 0.75, 0.95], "width": 0.45, "height": 0.45, "depth": 0.45}
+}

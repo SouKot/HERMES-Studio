@@ -1,0 +1,8 @@
+site/
+.cache/
+.venv/
+__pycache__/
+*.pyc
+benchmarks/results/
+benchmarks/Manifest.toml
+.DS_Store

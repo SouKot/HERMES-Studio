@@ -1,0 +1,3398 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "airport_terminal_showcase",
+    "name": "Multi-Story Airport Terminal & Baggage Claim",
+    "description": "Multi-floor hybrid co-simulation: arriving passengers debark on 2F concourse, descend via escalator to 1F claim hall, collect luggage from DES conveyor carousel, and exit through customs egress doors.",
+    "author": "Hermes Engineering",
+    "created_at": "2026-10-13T12:00:00Z",
+    "modified_at": "2026-10-13T12:00:00Z",
+    "revision": 1,
+    "required_libraries": [
+      {
+        "name": "SimElements/DES",
+        "version": ">=0.1.0"
+      },
+      {
+        "name": "SimElements/Crowd",
+        "version": ">=0.1.0"
+      },
+      {
+        "name": "SimElements/Hybrid",
+        "version": ">=0.1.0"
+      }
+    ]
+  },
+  "simulation": {
+    "mode": "hybrid",
+    "start_time": 0.0,
+    "end_time": 600.0,
+    "warmup_time": 0.0,
+    "random_seed": 42,
+    "time_unit": "seconds",
+    "space_unit": "meters"
+  },
+  "abm_config": {
+    "enabled": true,
+    "model_name": "TTC",
+    "model_version": "1.0.0",
+    "model_library": "SimCrowd",
+    "macro_model": "potential_field",
+    "meso_model": "ml_ecm",
+    "micro_model": "ttc",
+    "parameters": {
+      "r_soc": 0.4,
+      "r_col": 0.25,
+      "v_pref": 1.34,
+      "tau": 0.5,
+      "k_rep": 1.5,
+      "d_min": 0.2,
+      "time_horizon": 3.0,
+      "d_lookahead": 8.0,
+      "d_slowdown": 2.5,
+      "enable_bow_wave": true,
+      "concept_a_enabled": true,
+      "p0_bow_wave": 1500.0,
+      "sigma_bow_wave": 1.8,
+      "phi_bow_wave": 60.0,
+      "courtesy_enabled": true,
+      "concept_b_enabled": true,
+      "t_yield_patience": 1.8,
+      "r_yield_detect": 2.2,
+      "enable_passing_convention": true,
+      "concept_c_enabled": true,
+      "passing_convention": "right_hand",
+      "beta_passing_bias": 0.85
+    }
+  },
+  "spatial": {
+    "coordinate_system": "right_handed_z_up",
+    "length_unit": "meters",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "levels": [
+      {
+        "id": "level_reclaim_1f",
+        "name": "1F Baggage Reclaim & Egress",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      },
+      {
+        "id": "level_arrivals_2f",
+        "name": "2F International Arrivals Concourse",
+        "elevation": 4.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [
+      -50.0,
+      -50.0,
+      0.0,
+      50.0,
+      50.0,
+      10.0
+    ]
+  },
+  "elements": [
+    {
+      "id": "Walkway_2F",
+      "name": "Shared Central Airside Concourse 2F",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -4.0,
+          9.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          26.0,
+          4.5,
+          3.5
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -80.0,
+          130.0
+        ],
+        "collapsed": false,
+        "color": "#7f8c8d",
+        "notes": "Unified second-floor airside concourse shared by arriving and departing passengers"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 1.0,
+        "zone_mode": "free_flow"
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Flight824_Gate",
+      "name": "Gate B2 Jetbridge (Flight 824)",
+      "kind": "crowd_spawner",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          18.0,
+          10.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          3.0,
+          2.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          360.0,
+          200.0
+        ],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": "Central-East Gate B2 jetbridge releasing arriving passengers into the shared concourse"
+      },
+      "properties": {
+        "agent_count": 50,
+        "spawn_rate": 1.8,
+        "initial_speed": 1.34,
+        "spawn_distribution": "burst",
+        "wave_size": 25,
+        "wave_interval_min": 120.0,
+        "wave_interval_max": 240.0,
+        "initial_delay": 0.0,
+        "flow_id": "flow_inbound_arrivals",
+        "timetable_id": "Flight_Timetable",
+        "schedule_role": "arrival_gate",
+        "representation": "capsule",
+        "radius": 0.24,
+        "height": 1.78,
+        "color": [
+          0.2,
+          0.5,
+          0.85
+        ],
+        "visor_color": [
+          0.1,
+          0.15,
+          0.25
+        ],
+        "behavior_subtypes": [
+          {
+            "name": "Courteous",
+            "weight": 0.4,
+            "alpha_assertive": 0.2,
+            "alpha_sigma": 0.05,
+            "c_yield": 0.85,
+            "c_sigma": 0.05,
+            "p_cooperate": 0.9,
+            "t_yield_max": 2.0,
+            "gamma_speed": 0.15,
+            "beta_norm": 0.85,
+            "wardrobe_color": [
+              0.2,
+              0.75,
+              0.45
+            ]
+          },
+          {
+            "name": "Business Rushed",
+            "weight": 0.35,
+            "alpha_assertive": 0.9,
+            "alpha_sigma": 0.05,
+            "c_yield": 0.2,
+            "c_sigma": 0.05,
+            "p_cooperate": 0.15,
+            "t_yield_max": 1.0,
+            "gamma_speed": 0.3,
+            "beta_norm": 0.95,
+            "wardrobe_color": [
+              0.85,
+              0.25,
+              0.25
+            ]
+          },
+          {
+            "name": "Casual / Distracted",
+            "weight": 0.25,
+            "alpha_assertive": 0.45,
+            "alpha_sigma": 0.1,
+            "c_yield": 0.5,
+            "c_sigma": 0.1,
+            "p_cooperate": 0.5,
+            "t_yield_max": 1.8,
+            "gamma_speed": 0.2,
+            "beta_norm": 0.7,
+            "wardrobe_color": [
+              0.3,
+              0.6,
+              0.9
+            ]
+          }
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "crowd_out",
+          "name": "Crowd Stream",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "jetbridge_gate",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Flight101_Gate",
+      "name": "Gate B1 Jetbridge (Flight 101)",
+      "kind": "crowd_spawner",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          18.0,
+          13.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          3.0,
+          2.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          360.0,
+          260.0
+        ],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": "North-East Gate B1 jetbridge for Flight 101"
+      },
+      "properties": {
+        "agent_count": 40,
+        "spawn_rate": 1.8,
+        "initial_speed": 1.34,
+        "spawn_distribution": "burst",
+        "wave_size": 20,
+        "wave_interval_min": 120.0,
+        "wave_interval_max": 240.0,
+        "initial_delay": 45.0,
+        "flow_id": "flow_inbound_arrivals",
+        "timetable_id": "Flight_Timetable",
+        "schedule_role": "arrival_gate",
+        "representation": "capsule",
+        "radius": 0.24,
+        "height": 1.78,
+        "color": [
+          0.2,
+          0.5,
+          0.85
+        ],
+        "visor_color": [
+          0.1,
+          0.15,
+          0.25
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "crowd_out",
+          "name": "Passenger Stream",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "jetbridge_gate",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Flight204_Gate",
+      "name": "Gate B3 Jetbridge (Flight 204)",
+      "kind": "crowd_spawner",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          18.0,
+          7.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          3.0,
+          2.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          360.0,
+          140.0
+        ],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": "South-East Gate B3 jetbridge for Flight 204"
+      },
+      "properties": {
+        "agent_count": 50,
+        "spawn_rate": 1.8,
+        "initial_speed": 1.34,
+        "spawn_distribution": "burst",
+        "wave_size": 25,
+        "wave_interval_min": 120.0,
+        "wave_interval_max": 240.0,
+        "initial_delay": 90.0,
+        "flow_id": "flow_inbound_arrivals",
+        "timetable_id": "Flight_Timetable",
+        "schedule_role": "arrival_gate",
+        "representation": "capsule",
+        "radius": 0.24,
+        "height": 1.78,
+        "color": [
+          0.2,
+          0.5,
+          0.85
+        ],
+        "visor_color": [
+          0.1,
+          0.15,
+          0.25
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "crowd_out",
+          "name": "Passenger Stream",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "jetbridge_gate",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Escalator_Down",
+      "name": "Paired Escalators (Central Concourse to Reclaim)",
+      "kind": "vertical_connector",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          4.0,
+          6.5,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          5.0,
+          4.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          80.0,
+          100.0
+        ],
+        "collapsed": false,
+        "color": "#34495e",
+        "notes": "Central concourse escalator bank connecting 2F shared atrium down to 1F baggage claim walkway"
+      },
+      "properties": {
+        "connector_type": "escalator",
+        "direction": "paired_up_down",
+        "travel_speed": 0.9,
+        "source_level_id": "level_arrivals_2f",
+        "target_level_id": "level_reclaim_1f",
+        "source_position": [
+          4.0,
+          9.0,
+          4.0
+        ],
+        "target_position": [
+          4.0,
+          4.0,
+          0.0
+        ],
+        "batch_capacity": 0,
+        "length": 6.4,
+        "transit_time": 7.0
+      },
+      "input_ports": [
+        {
+          "id": "in_flow",
+          "name": "Transit In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "out_flow",
+          "name": "Transit Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "dual_escalator",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Claim_Hall_1F",
+      "name": "Baggage Reclaim Hall (Ground 0.0m)",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -14.0,
+          -11.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          38.0,
+          21.0,
+          4.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -280.0,
+          -140.0
+        ],
+        "collapsed": false,
+        "color": "#95a5a6",
+        "notes": "First-floor baggage claim hall with open escalator landing walkway and carousel standby zone"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 1.0,
+        "zone_mode": "standby_pickup",
+        "standby_distance": 1.8,
+        "target_element": "Carousel_Berth"
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "floor_slab",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Baggage_Infeed",
+      "name": "Flight Baggage Unloader",
+      "kind": "source",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -13.0,
+          -9.0,
+          0.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          0.8,
+          1.2
+        ]
+      },
+      "editor": {
+        "graph_position": {
+          "x": -260.0,
+          "y": -110.0
+        },
+        "collapsed": false,
+        "color": "#f39c12",
+        "notes": "Central island baggage induction feed (representing subterranean / tug luggage feed)"
+      },
+      "properties": {
+        "interarrival_time": {
+          "type": "exponential",
+          "mean": 1.5
+        },
+        "priority": 0,
+        "manifest_bound": true,
+        "defer_until_manifest": true,
+        "retry_interval_sec": 1.0
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Belt_Infeed",
+      "name": "Carousel Infeed Belt",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -10.5,
+          -9.0,
+          0.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "straight",
+        "dimensions": [
+          5.5,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "straight",
+        "inlet_pose": {
+          "pos": [
+            0.0,
+            -5.6,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            0.0,
+            -8.4,
+            0.0
+          ],
+          "tangent": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        },
+        "side_rails": "both"
+      },
+      "editor": {
+        "graph_position": {
+          "x": -210.0,
+          "y": -110.0
+        },
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "Straight infeed belt inside central island delivering bags into carousel loop at 90 degrees"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.2,
+        "length": 2.8,
+        "capacity": 6,
+        "side_rails": "both"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_North_W",
+      "name": "Carousel North Belt (West)",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -3.5,
+          -9.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "straight",
+        "dimensions": [
+          2.9,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "straight",
+        "inlet_pose": {
+          "pos": [
+            -3.5,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            -0.6,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "side_rails": "both"
+      },
+      "editor": {
+        "graph_position": [
+          -120.0,
+          -40.0
+        ],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "North segment of carousel loop (west section) moving eastward (> > >)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 2.9,
+        "capacity": 5,
+        "side_rails": "both"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_North_Junction",
+      "name": "Carousel North Belt (Infeed Junction)",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -0.6,
+          -9.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "straight",
+        "dimensions": [
+          1.2,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "straight",
+        "inlet_pose": {
+          "pos": [
+            -0.6,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            0.6,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "side_rails": "left_only"
+      },
+      "editor": {
+        "graph_position": [
+          0.0,
+          -40.0
+        ],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": "North junction segment receiving Belt_Infeed from inside island (inner rail open, outer rail closed)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 1.2,
+        "capacity": 2,
+        "side_rails": "left_only"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_North_E",
+      "name": "Carousel North Belt (East)",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          0.6,
+          -9.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "straight",
+        "dimensions": [
+          2.9,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "straight",
+        "inlet_pose": {
+          "pos": [
+            0.6,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            3.5,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "side_rails": "both"
+      },
+      "editor": {
+        "graph_position": [
+          120.0,
+          -40.0
+        ],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "North segment of carousel loop (east section) moving eastward (> > >)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 2.9,
+        "capacity": 5,
+        "side_rails": "both"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_East",
+      "name": "Carousel East Belt",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          3.5,
+          -6.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "circular_arc",
+        "dimensions": [
+          7.85,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "circular_arc",
+        "inlet_pose": {
+          "pos": [
+            3.5,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            3.5,
+            -4.0,
+            0.0
+          ],
+          "tangent": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "shape_params": {
+          "bend_radius": 2.5,
+          "sweep_angle_deg": 180.0
+        }
+      },
+      "editor": {
+        "graph_position": [
+          70.0,
+          10.0
+        ],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "East segment of carousel loop moving southward (v v v)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 7.85,
+        "capacity": 12,
+        "shape_preset": "circular_arc"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_South",
+      "name": "Carousel South Belt",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          3.5,
+          -4.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "straight",
+        "dimensions": [
+          7.0,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "straight",
+        "inlet_pose": {
+          "pos": [
+            3.5,
+            -4.0,
+            0.0
+          ],
+          "tangent": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            -3.5,
+            -4.0,
+            0.0
+          ],
+          "tangent": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        }
+      },
+      "editor": {
+        "graph_position": [
+          -70.0,
+          60.0
+        ],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "South segment of carousel loop moving westward (< < <)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 7.0,
+        "capacity": 12
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_Berth",
+      "name": "Carousel 4 Pickup Berth",
+      "kind": "transfer_station",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          0.0,
+          -4.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          1.5,
+          1.2
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          0.0,
+          60.0
+        ],
+        "collapsed": false,
+        "color": "#e67e22",
+        "notes": "Luggage carousel pickup point where pedestrians claim bags"
+      },
+      "properties": {
+        "transfer_mode": "agent_picks_item",
+        "station_role": "carousel_claim",
+        "matching_rule": "attribute_match",
+        "service_latency": 1.8,
+        "radius_delta": 0.0,
+        "speed_factor": 0.82,
+        "appearance_color": [
+          0.92,
+          0.55,
+          0.18
+        ],
+        "standby_strategy": "slot_swap",
+        "egress_strategy": "gap_scan_zigzag",
+        "standby_spacing_x": 0.55,
+        "standby_spacing_y": 0.7,
+        "buffer_distance": 1.8,
+        "pickup_reach": 1.65,
+        "spot_distance": 4.5,
+        "loop_saturation_threshold": 0.75,
+        "stale_item_timeout_sec": 120.0
+      },
+      "input_ports": [
+        {
+          "id": "item_in",
+          "name": "Item Infeed",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        },
+        {
+          "id": "agent_in",
+          "name": "Agent Infeed",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "item_out",
+          "name": "Item Outfeed",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        },
+        {
+          "id": "agent_out",
+          "name": "Agent Outfeed",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Carousel_West",
+      "name": "Carousel West Belt",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          -3.5,
+          -6.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "circular_arc",
+        "dimensions": [
+          7.85,
+          1.2,
+          0.8
+        ],
+        "shape_preset": "circular_arc",
+        "inlet_pose": {
+          "pos": [
+            -3.5,
+            -4.0,
+            0.0
+          ],
+          "tangent": [
+            -1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "outlet_pose": {
+          "pos": [
+            -3.5,
+            -9.0,
+            0.0
+          ],
+          "tangent": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        "shape_params": {
+          "bend_radius": 2.5,
+          "sweep_angle_deg": 180.0
+        }
+      },
+      "editor": {
+        "graph_position": [
+          -70.0,
+          10.0
+        ],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": "West segment of carousel loop moving northward (^ ^ ^)"
+      },
+      "properties": {
+        "conveyor_mode": "free_flow",
+        "speed": 1.0,
+        "length": 7.85,
+        "capacity": 12,
+        "shape_preset": "circular_arc"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Terminal_Exit",
+      "name": "Curbside Arrivals Exit Doors",
+      "kind": "exit_goal",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          23.5,
+          0.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          4.0,
+          2.4
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          500.0,
+          10.0
+        ],
+        "collapsed": false,
+        "color": "#27ae60",
+        "notes": "East facade ground-level exit portal leading to taxi ranks and shuttle buses"
+      },
+      "properties": {
+        "door_width": 3.0,
+        "remove_on_exit": true
+      },
+      "input_ports": [
+        {
+          "id": "crowd_in",
+          "name": "Crowd In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Arrivals_Retail_Plaza",
+      "name": "Arrivals Greeting Lounge & Cafe",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          10.0,
+          -7.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          12.0,
+          7.5,
+          3.5
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          200.0,
+          -90.0
+        ],
+        "collapsed": false,
+        "color": "#9b59b6",
+        "notes": "East ground-floor greeting area with Meeting Point totem, coffee bar, and retail kiosks"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 0.9,
+        "zone_mode": "roam_dwell",
+        "interior_mode": "roam_wander",
+        "dwell_min": 10.0,
+        "dwell_max": 18.0,
+        "capacity": 30
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "cafe_lounge",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Departures_Entrance",
+      "name": "Curbside Departures Entrance",
+      "kind": "crowd_spawner",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -28.0,
+          10.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          3.0,
+          4.0,
+          2.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -560.0,
+          200.0
+        ],
+        "collapsed": false,
+        "color": "#1abc9c",
+        "notes": "West upper-level curbside drop-off and terminal departures entrance"
+      },
+      "properties": {
+        "agent_count": 60,
+        "spawn_rate": 1.2,
+        "initial_speed": 1.34,
+        "spawn_distribution": "burst",
+        "wave_size": 18,
+        "wave_interval_min": 60.0,
+        "wave_interval_max": 120.0,
+        "initial_delay": 1.0,
+        "flow_id": "flow_outbound_departures",
+        "timetable_id": "Flight_Timetable",
+        "schedule_role": "departure_entrance",
+        "representation": "capsule"
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "crowd_out",
+          "name": "Departures Stream",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Checkin_Kiosks",
+      "name": "Self-Service Bag Drop Kiosks",
+      "kind": "transfer_station",
+      "library": "SimElements/Hybrid",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -20.0,
+          10.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          4.0,
+          2.5,
+          1.5
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -400.0,
+          200.0
+        ],
+        "collapsed": false,
+        "color": "#f39c12",
+        "notes": "Self-service check-in kiosks and automated baggage drop counters"
+      },
+      "properties": {
+        "station_role": "service_kiosk",
+        "service_time": 10.0,
+        "servers_count": 4,
+        "interior_mode": "fixed_slots",
+        "slots": 4
+      },
+      "input_ports": [
+        {
+          "id": "agent_in",
+          "name": "Passengers In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "agent_out",
+          "name": "Passengers Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "kiosk_bank",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Security_Queue",
+      "name": "Security Stanchion Queue Area",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -14.0,
+          8.5,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          7.0,
+          5.0,
+          3.0
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -280.0,
+          170.0
+        ],
+        "collapsed": false,
+        "color": "#e74c3c",
+        "notes": "Serpentine queue holding area prior to security checkpoint"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 0.7,
+        "queue_layout": "serpentine",
+        "serpentine_lanes": 3,
+        "lane_pitch": 1.3,
+        "headway": 0.9,
+        "x_margin": 0.5,
+        "y_offset": 0.85,
+        "exit_extension": 0.2,
+        "entry_side": "west",
+        "zone_mode": "queue"
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "stanchion_queue",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Security_Checkpoint",
+      "name": "Security Screening Checkpoint (2 Lanes)",
+      "kind": "transfer_station",
+      "library": "SimElements/Hybrid",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -5.5,
+          10.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          5.0,
+          4.0,
+          2.2
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -110.0,
+          200.0
+        ],
+        "collapsed": false,
+        "color": "#d35400",
+        "notes": "Two-lane checkpoint with e-Gates, tray loading, CT baggage scanners, and body scanners"
+      },
+      "properties": {
+        "station_role": "lane_screening",
+        "post_service_flags": [
+          "checked_in",
+          "security_cleared"
+        ],
+        "service_time": 8.0,
+        "servers_count": 2,
+        "lane_y_offset": 0.55
+      },
+      "input_ports": [
+        {
+          "id": "agent_in",
+          "name": "Screening In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "agent_out",
+          "name": "Cleared Out",
+          "direction": "output",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "security_checkpoint",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "DutyFree_Atrium",
+      "name": "Duty-Free Boutique (Level 1 +4.0m)",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          2.0,
+          14.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          12.0,
+          4.5,
+          3.5
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          40.0,
+          240.0
+        ],
+        "collapsed": false,
+        "color": "#16a085",
+        "notes": "Airside duty-free boutiques, food court, and central atrium adjacent to the shared concourse"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 0.9,
+        "zone_mode": "roam_dwell",
+        "interior_mode": "roam_wander",
+        "dwell_min": 10.0,
+        "dwell_max": 18.0,
+        "capacity": 30
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "retail_shop",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Gate_B1_Queue",
+      "name": "Gate B1-B3 Boarding Queue",
+      "kind": "walkable_room",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          14.5,
+          8.5,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          3.5,
+          3.5,
+          2.5
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          290.0,
+          170.0
+        ],
+        "collapsed": false,
+        "color": "#2980b9",
+        "notes": "East concourse boarding gate podium and passenger queue zone"
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "speed_factor": 0.8,
+        "zone_mode": "queue"
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "stanchion_queue",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Gate_B1_Boarding",
+      "name": "Gate B1-B3 Aircraft Boarding Door",
+      "kind": "exit_goal",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          22.0,
+          10.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          3.5,
+          2.4
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          440.0,
+          200.0
+        ],
+        "collapsed": false,
+        "color": "#27ae60",
+        "notes": "East concourse jetbridge doorway into aircraft cabin (departing passenger sink)"
+      },
+      "properties": {
+        "door_width": 2.4,
+        "remove_on_exit": true
+      },
+      "input_ports": [
+        {
+          "id": "crowd_in",
+          "name": "Boarding In",
+          "direction": "input",
+          "kind": "flow",
+          "data_type": "entity",
+          "cardinality": "many",
+          "required": false
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "jetbridge_gate",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Departures_Hall_2F",
+      "name": "Departures Hall (Level 1 +4.0m)",
+      "kind": "walkable_room",
+      "level_id": "level_arrivals_2f",
+      "subgraph_id": "",
+      "transform": {
+        "position": [
+          -30.0,
+          4.0,
+          4.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          54.0,
+          16.0,
+          4.0
+        ]
+      },
+      "properties": {
+        "zone_mode": "walkway",
+        "interior_mode": "roam_wander"
+      },
+      "ports": [],
+      "visual": {
+        "preset_3d": "floor_slab",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      },
+      "editor": {
+        "graph_position": {
+          "x": -600.0,
+          "y": 80.0
+        },
+        "color": "#34495e",
+        "comment": "Continuous structural floor slab for Level 1 (+4.0m)"
+      }
+    },
+    {
+      "id": "FoodCourt_South",
+      "name": "Food Court & Cafe Lounge (Level 1 +4.0m)",
+      "kind": "walkable_room",
+      "level_id": "level_arrivals_2f",
+      "subgraph_id": "",
+      "transform": {
+        "position": [
+          7.5,
+          4.5,
+          4.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          8.5,
+          3.8,
+          3.2
+        ]
+      },
+      "properties": {
+        "zone_mode": "roam_dwell",
+        "interior_mode": "roam_wander",
+        "dwell_min": 10.0,
+        "dwell_max": 18.0,
+        "capacity": 25
+      },
+      "ports": [],
+      "visual": {
+        "preset_3d": "cafe_lounge",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      },
+      "editor": {
+        "graph_position": {
+          "x": 40.0,
+          "y": 20.0
+        },
+        "color": "#d35400",
+        "comment": "South Food Court and coffee lounge"
+      }
+    },
+    {
+      "id": "BHS_Sortation_1F",
+      "name": "BHS Baggage Sortation Hall (Backstage Level 0)",
+      "kind": "walkable_room",
+      "level_id": "level_reclaim_1f",
+      "subgraph_id": "",
+      "transform": {
+        "position": [
+          -18.0,
+          -10.5,
+          0.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          11.0,
+          7.0,
+          3.5
+        ]
+      },
+      "properties": {
+        "zone_mode": "backstage_ops",
+        "interior_mode": "hidden_inside"
+      },
+      "ports": [],
+      "visual": {
+        "preset_3d": "floor_slab",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": {
+          "x": -360.0,
+          "y": -140.0
+        },
+        "color": "#2c3e50",
+        "comment": "Backstage baggage sorting and infeed room"
+      }
+    },
+    {
+      "id": "BHS_Partition_Wall",
+      "name": "BHS Acoustic Separation Wall",
+      "kind": "obstacle_wall",
+      "level_id": "level_reclaim_1f",
+      "subgraph_id": "",
+      "transform": {
+        "position": [
+          -7.0,
+          -10.5,
+          0.0
+        ],
+        "rotation": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          0.4,
+          7.0,
+          3.5
+        ]
+      },
+      "properties": {},
+      "ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": {
+          "x": -140.0,
+          "y": -140.0
+        },
+        "color": "#7f8c8d",
+        "comment": "Architectural barrier between backstage BHS and public claim hall"
+      }
+    },
+    {
+      "id": "Escalator_Wall_West",
+      "name": "Escalator West Balustrade Glass Wall",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          2.65,
+          4.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          0.2,
+          5.0,
+          4.0
+        ]
+      },
+      "properties": {
+        "wall_type": "glass",
+        "passable": false
+      },
+      "visual": {
+        "preset_3d": "glass_balustrade",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          60.0,
+          60.0
+        ],
+        "collapsed": false,
+        "color": "#7f8c8d",
+        "notes": "Tempered safety glass wall preventing agents from stepping over the west escalator void"
+      }
+    },
+    {
+      "id": "Escalator_Wall_East",
+      "name": "Escalator East Balustrade Glass Wall",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_reclaim_1f",
+      "transform": {
+        "position": [
+          5.35,
+          4.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          0.2,
+          5.0,
+          4.0
+        ]
+      },
+      "properties": {
+        "wall_type": "glass",
+        "passable": false
+      },
+      "visual": {
+        "preset_3d": "glass_balustrade",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          100.0,
+          60.0
+        ],
+        "collapsed": false,
+        "color": "#7f8c8d",
+        "notes": "Tempered safety glass wall preventing agents from stepping over the east escalator void"
+      }
+    },
+    {
+      "id": "Escalator_Void_North",
+      "name": "Escalator Atrium Void North Barrier",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          2.65,
+          4.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.9,
+          0.2,
+          1.2
+        ]
+      },
+      "properties": {
+        "wall_type": "glass",
+        "passable": false
+      },
+      "visual": {
+        "preset_3d": "glass_balustrade",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          80.0,
+          40.0
+        ],
+        "collapsed": false,
+        "color": "#7f8c8d",
+        "notes": "Protective parapet wall on Level 2F protecting open atrium behind escalator landing"
+      }
+    },
+    {
+      "id": "Security_Rope_Divider_1",
+      "name": "Security Stanchion Barrier 1",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -10.25,
+          9.75,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          6.5,
+          0.1,
+          1.2
+        ]
+      },
+      "properties": {
+        "wall_type": "stanchion_rope",
+        "passable": true
+      },
+      "visual": {
+        "preset_3d": "invisible_barrier",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          -240.0,
+          150.0
+        ],
+        "collapsed": true,
+        "color": "#7f8c8d",
+        "notes": "Physical barrier wall preventing agents from jumping queue between Lane 1 and 2"
+      }
+    },
+    {
+      "id": "Security_Rope_Divider_2",
+      "name": "Security Stanchion Barrier 2",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -10.75,
+          11.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          6.5,
+          0.1,
+          1.2
+        ]
+      },
+      "properties": {
+        "wall_type": "stanchion_rope",
+        "passable": true
+      },
+      "visual": {
+        "preset_3d": "invisible_barrier",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          -240.0,
+          170.0
+        ],
+        "collapsed": true,
+        "color": "#7f8c8d",
+        "notes": "Physical barrier wall preventing agents from jumping queue between Lane 2 and 3"
+      }
+    },
+    {
+      "id": "Security_Rope_Divider_3",
+      "name": "Security Stanchion Barrier 3",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -10.25,
+          12.25,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          6.5,
+          0.1,
+          1.2
+        ]
+      },
+      "properties": {
+        "wall_type": "stanchion_rope",
+        "passable": true
+      },
+      "visual": {
+        "preset_3d": "invisible_barrier",
+        "shape_2d": "rectangle",
+        "show_agents_inside": false
+      },
+      "editor": {
+        "graph_position": [
+          -240.0,
+          190.0
+        ],
+        "collapsed": true,
+        "color": "#7f8c8d",
+        "notes": "Physical barrier wall preventing agents from jumping queue between Lane 3 and 4"
+      }
+    },
+    {
+      "id": "Extra_Bag_Search_Table",
+      "name": "Secondary Bag Search Bench (10% Flagged)",
+      "kind": "transfer_station",
+      "library": "SimElements/Hybrid",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          -1.5,
+          14.0,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.5,
+          1.5,
+          1.1
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          -40.0,
+          250.0
+        ],
+        "collapsed": false,
+        "color": "#c0392b",
+        "notes": "Secondary explosive trace detection (ETD) & manual bag search bench for 10% flagged trays"
+      },
+      "properties": {
+        "station_role": "service_kiosk",
+        "service_time": 12.0,
+        "servers_count": 1,
+        "interior_mode": "fixed_slots",
+        "slots": 1
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "kiosk_bank",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    },
+    {
+      "id": "Flight_Timetable",
+      "name": "Master Flight Information Display (FIDS)",
+      "kind": "data_table",
+      "library": "SimElements/Hybrid",
+      "library_version": "1.0.0",
+      "level_id": "level_arrivals_2f",
+      "transform": {
+        "position": [
+          7.5,
+          13.5,
+          4.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          4.5,
+          0.5,
+          2.2
+        ]
+      },
+      "editor": {
+        "graph_position": [
+          120.0,
+          190.0
+        ],
+        "collapsed": false,
+        "color": "#1f6feb",
+        "notes": "General-purpose SimTable storing arrival/departure timetable and dynamic 1-hour gate allocation"
+      },
+      "properties": {
+        "table_role": "flight_timetable",
+        "primary_key": "flight_id",
+        "lookahead_sec": 30.0,
+        "table_columns": [
+          {
+            "name": "flight_id",
+            "type": "string"
+          },
+          {
+            "name": "flight_type",
+            "type": "string"
+          },
+          {
+            "name": "scheduled_time",
+            "type": "float"
+          },
+          {
+            "name": "pax_count",
+            "type": "int"
+          },
+          {
+            "name": "assigned_gate",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string"
+          }
+        ],
+        "table_data": [
+          {
+            "flight_id": "BA101",
+            "flight_type": "Arrival",
+            "scheduled_time": 0.0,
+            "pax_count": 20,
+            "assigned_gate": "Flight101_Gate",
+            "status": "Arriving"
+          },
+          {
+            "flight_id": "LH824",
+            "flight_type": "Arrival",
+            "scheduled_time": 12.0,
+            "pax_count": 16,
+            "assigned_gate": "Flight824_Gate",
+            "status": "Gate Assigned"
+          },
+          {
+            "flight_id": "AF204",
+            "flight_type": "Departure",
+            "scheduled_time": 25.0,
+            "pax_count": 18,
+            "assigned_gate": "TBD",
+            "status": "Scheduled"
+          },
+          {
+            "flight_id": "UA450",
+            "flight_type": "Arrival",
+            "scheduled_time": 42.0,
+            "pax_count": 20,
+            "assigned_gate": "TBD",
+            "status": "Scheduled"
+          },
+          {
+            "flight_id": "EK302",
+            "flight_type": "Departure",
+            "scheduled_time": 60.0,
+            "pax_count": 22,
+            "assigned_gate": "TBD",
+            "status": "Scheduled"
+          },
+          {
+            "flight_id": "QF009",
+            "flight_type": "Arrival",
+            "scheduled_time": 80.0,
+            "pax_count": 18,
+            "assigned_gate": "TBD",
+            "status": "Scheduled"
+          }
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "fids_billboard",
+        "shape_2d": "rectangle",
+        "show_agents_inside": true
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "c_bag1",
+      "source_element": "Baggage_Infeed",
+      "source_port": "flow_out",
+      "target_element": "Belt_Infeed",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_bag2",
+      "source_element": "Belt_Infeed",
+      "source_port": "flow_out",
+      "target_element": "Carousel_North_Junction",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_north_wj",
+      "source_element": "Carousel_North_W",
+      "source_port": "flow_out",
+      "target_element": "Carousel_North_Junction",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_north_je",
+      "source_element": "Carousel_North_Junction",
+      "source_port": "flow_out",
+      "target_element": "Carousel_North_E",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_loop_ne",
+      "source_element": "Carousel_North_E",
+      "source_port": "flow_out",
+      "target_element": "Carousel_East",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_loop_es",
+      "source_element": "Carousel_East",
+      "source_port": "flow_out",
+      "target_element": "Carousel_South",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_loop_sb",
+      "source_element": "Carousel_South",
+      "source_port": "flow_out",
+      "target_element": "Carousel_Berth",
+      "target_port": "item_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_loop_bw",
+      "source_element": "Carousel_Berth",
+      "source_port": "item_out",
+      "target_element": "Carousel_West",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_loop_wn",
+      "source_element": "Carousel_West",
+      "source_port": "flow_out",
+      "target_element": "Carousel_North_W",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    }
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {
+    "is_valid": true,
+    "diagnostic_count": 0,
+    "validator_version": "1.0.0",
+    "diagnostics": []
+  },
+  "product": {
+    "name": "Luggage Carton",
+    "mesh_type": "box",
+    "color": [
+      0.25,
+      0.75,
+      0.95
+    ],
+    "width": 0.45,
+    "height": 0.35,
+    "depth": 0.65
+  },
+  "flow_graphs": [
+    {
+      "id": "flow_inbound_arrivals",
+      "name": "Inbound Arrivals Passenger Flow",
+      "nodes": [
+        {
+          "id": "node_in_spawn",
+          "kind": "agent_source",
+          "name": "Flight Deplaning (Gate Ingress)",
+          "target_element_id": "Flight824_Gate",
+          "graph_position": [
+            100.0,
+            120.0
+          ],
+          "properties": {
+            "batch_interval": 180.0,
+            "wave_count": 40
+          }
+        },
+        {
+          "id": "node_in_walk_2f",
+          "kind": "agent_navigate",
+          "name": "Concourse Walk (2F)",
+          "target_element_id": "Walkway_2F",
+          "graph_position": [
+            320.0,
+            120.0
+          ],
+          "properties": {
+            "speed_factor": 1.0
+          }
+        },
+        {
+          "id": "node_in_escalator",
+          "kind": "agent_navigate",
+          "name": "Descend Escalator (2F to 1F)",
+          "target_element_id": "Escalator_Down",
+          "graph_position": [
+            540.0,
+            120.0
+          ],
+          "properties": {
+            "direction": "down",
+            "tolerance": 1.5
+          }
+        },
+        {
+          "id": "node_in_decide_bag",
+          "kind": "agent_decide",
+          "target_element_id": "Claim_Hall_1F",
+          "properties": {
+            "decision_type": "rule"
+          }
+        },
+        {
+          "id": "node_in_claim_hall",
+          "kind": "agent_navigate",
+          "name": "Enter Baggage Claim Hall",
+          "target_element_id": "Claim_Hall_1F",
+          "graph_position": [
+            760.0,
+            120.0
+          ],
+          "properties": {
+            "standby": true
+          }
+        },
+        {
+          "id": "node_in_claim_pickup",
+          "kind": "agent_service",
+          "name": "Collect Luggage from Carousel",
+          "target_element_id": "Carousel_Berth",
+          "graph_position": [
+            980.0,
+            120.0
+          ],
+          "properties": {
+            "dwell_duration": 3.0,
+            "tolerance": 1.5,
+            "wait_timeout": 240.0
+          }
+        },
+        {
+          "id": "node_in_decide_roam",
+          "kind": "agent_decide",
+          "name": "Shop in Arrivals Plaza vs Exit",
+          "target_element_id": "Claim_Hall_1F",
+          "graph_position": [
+            1200.0,
+            120.0
+          ],
+          "properties": {
+            "decision_type": "probabilistic"
+          }
+        },
+        {
+          "id": "node_in_plaza_roam",
+          "kind": "agent_wait",
+          "name": "Browse Cafe & Retail Plaza",
+          "target_element_id": "Arrivals_Retail_Plaza",
+          "graph_position": [
+            1420.0,
+            220.0
+          ],
+          "properties": {
+            "dwell_duration": 12.0,
+            "dwell_time_mean": 180.0,
+            "dwell_mode": "area_roam"
+          }
+        },
+        {
+          "id": "node_in_exit",
+          "kind": "agent_sink",
+          "name": "Curbside Ground Transportation",
+          "target_element_id": "Terminal_Exit",
+          "graph_position": [
+            1640.0,
+            120.0
+          ],
+          "properties": {
+            "record_metrics": true
+          }
+        }
+      ],
+      "connections": [
+        {
+          "id": "conn_in_1",
+          "source_node_id": "node_in_spawn",
+          "target_node_id": "node_in_walk_2f",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_in_2",
+          "source_node_id": "node_in_walk_2f",
+          "target_node_id": "node_in_escalator",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_in_3",
+          "source_node_id": "node_in_escalator",
+          "target_node_id": "node_in_decide_bag",
+          "probability_weight": 1.0,
+          "condition_guard": ""
+        },
+        {
+          "id": "ec_in_has_checked_bag",
+          "source_node_id": "node_in_decide_bag",
+          "target_node_id": "node_in_claim_hall",
+          "probability_weight": 0.7,
+          "condition_guard": "has_checked_luggage"
+        },
+        {
+          "id": "ec_in_carry_on_bypass",
+          "source_node_id": "node_in_decide_bag",
+          "target_node_id": "node_in_decide_roam",
+          "probability_weight": 0.3,
+          "condition_guard": "carry_on_only"
+        },
+        {
+          "id": "conn_in_4",
+          "source_node_id": "node_in_claim_hall",
+          "target_node_id": "node_in_claim_pickup",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_in_5",
+          "source_node_id": "node_in_claim_pickup",
+          "target_node_id": "node_in_decide_roam",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_in_6",
+          "source_node_id": "node_in_decide_roam",
+          "target_node_id": "node_in_plaza_roam",
+          "probability_weight": 0.4,
+          "condition_guard": "",
+          "port_index": 1,
+          "properties": {
+            "label": "wants_coffee_or_retail"
+          }
+        },
+        {
+          "id": "conn_in_7",
+          "source_node_id": "node_in_decide_roam",
+          "target_node_id": "node_in_exit",
+          "probability_weight": 0.6,
+          "condition_guard": "",
+          "port_index": 0,
+          "properties": {
+            "label": "direct_egress"
+          }
+        },
+        {
+          "id": "conn_in_8",
+          "source_node_id": "node_in_plaza_roam",
+          "target_node_id": "node_in_exit",
+          "probability_weight": 1.0,
+          "port_index": 0
+        }
+      ]
+    },
+    {
+      "id": "flow_outbound_departures",
+      "name": "Outbound Departures Passenger Flow",
+      "nodes": [
+        {
+          "id": "node_out_spawn",
+          "kind": "agent_source",
+          "name": "Landside Departures Entrance",
+          "target_element_id": "Departures_Entrance",
+          "graph_position": [
+            100.0,
+            120.0
+          ],
+          "properties": {
+            "flight_groups": [
+              "OUT-401",
+              "OUT-502",
+              "OUT-603"
+            ]
+          }
+        },
+        {
+          "id": "node_out_decide_bag",
+          "kind": "agent_decide",
+          "name": "Need Checked Bag Drop?",
+          "target_element_id": "Departures_Entrance",
+          "graph_position": [
+            320.0,
+            120.0
+          ],
+          "properties": {
+            "decision_type": "probabilistic"
+          }
+        },
+        {
+          "id": "node_out_bag_drop",
+          "kind": "agent_service",
+          "name": "Self-Service Bag Drop Kiosk",
+          "target_element_id": "Checkin_Kiosks",
+          "graph_position": [
+            540.0,
+            220.0
+          ],
+          "properties": {
+            "dwell_duration": 10.0,
+            "service_time": 10.0
+          }
+        },
+        {
+          "id": "node_out_sec_q",
+          "kind": "agent_queue",
+          "name": "Security Stanchion Queue",
+          "target_element_id": "Security_Queue",
+          "graph_position": [
+            760.0,
+            120.0
+          ],
+          "properties": {
+            "max_capacity": 150
+          }
+        },
+        {
+          "id": "node_out_security",
+          "kind": "agent_service",
+          "name": "Security Screening Checkpoint",
+          "target_element_id": "Security_Checkpoint",
+          "graph_position": [
+            980.0,
+            120.0
+          ],
+          "properties": {
+            "dwell_duration": 8.0,
+            "inspection_time": 8.0,
+            "lanes": 2
+          }
+        },
+        {
+          "id": "node_out_decide_sec_search",
+          "kind": "agent_decide",
+          "name": "Secondary Bag Search Flagged? (10%)",
+          "target_element_id": "Security_Checkpoint",
+          "graph_position": [
+            1090.0,
+            120.0
+          ],
+          "properties": {
+            "decision_type": "probabilistic"
+          }
+        },
+        {
+          "id": "node_out_bag_search",
+          "kind": "agent_service",
+          "name": "Manual Bag Inspection & ETD Swab",
+          "target_element_id": "Extra_Bag_Search_Table",
+          "graph_position": [
+            1150.0,
+            240.0
+          ],
+          "properties": {
+            "dwell_duration": 12.0,
+            "service_time": 12.0
+          }
+        },
+        {
+          "id": "node_out_decide_dwell",
+          "kind": "agent_decide",
+          "name": "Dwell Time before Boarding?",
+          "target_element_id": "DutyFree_Atrium",
+          "graph_position": [
+            1280.0,
+            120.0
+          ],
+          "properties": {
+            "decision_type": "probabilistic",
+            "label": "time_to_boarding >= 30m"
+          }
+        },
+        {
+          "id": "node_out_dutyfree",
+          "kind": "agent_wait",
+          "name": "Airside Duty-Free Boutique (North)",
+          "target_element_id": "DutyFree_Atrium",
+          "graph_position": [
+            1460.0,
+            220.0
+          ],
+          "properties": {
+            "dwell_duration": 12.0,
+            "dwell_mode": "area_roam",
+            "dwell_max": 1200.0
+          }
+        },
+        {
+          "id": "node_out_foodcourt",
+          "kind": "agent_wait",
+          "name": "South Food Court & Cafe Lounge",
+          "target_element_id": "FoodCourt_South",
+          "graph_position": [
+            1460.0,
+            320.0
+          ],
+          "properties": {
+            "dwell_duration": 12.0,
+            "dwell_mode": "area_roam",
+            "dwell_max": 1200.0
+          }
+        },
+        {
+          "id": "node_out_gate_q",
+          "kind": "agent_queue",
+          "name": "Boarding Queue at Gate B1",
+          "target_element_id": "Gate_B1_Queue",
+          "graph_position": [
+            1640.0,
+            120.0
+          ],
+          "properties": {
+            "zone_boarding": true
+          }
+        },
+        {
+          "id": "node_out_gate_scan",
+          "kind": "agent_service",
+          "name": "Boarding Pass Gate Scanner",
+          "target_element_id": "Gate_B1_Queue",
+          "graph_position": [
+            1860.0,
+            120.0
+          ],
+          "properties": {
+            "dwell_duration": 3.0,
+            "scan_time": 3.0
+          }
+        },
+        {
+          "id": "node_out_board_plane",
+          "kind": "agent_sink",
+          "name": "Board Aircraft & Depart",
+          "target_element_id": "Gate_B1_Boarding",
+          "graph_position": [
+            2080.0,
+            120.0
+          ],
+          "properties": {
+            "record_metrics": true
+          }
+        }
+      ],
+      "connections": [
+        {
+          "id": "conn_out_1",
+          "source_node_id": "node_out_spawn",
+          "target_node_id": "node_out_decide_bag",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_2",
+          "source_node_id": "node_out_decide_bag",
+          "target_node_id": "node_out_bag_drop",
+          "probability_weight": 0.65,
+          "condition_guard": "has_checked_luggage",
+          "port_index": 1
+        },
+        {
+          "id": "conn_out_3",
+          "source_node_id": "node_out_decide_bag",
+          "target_node_id": "node_out_sec_q",
+          "probability_weight": 0.35,
+          "condition_guard": "carry_on_only",
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_4",
+          "source_node_id": "node_out_bag_drop",
+          "target_node_id": "node_out_sec_q",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_5",
+          "source_node_id": "node_out_sec_q",
+          "target_node_id": "node_out_security",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_6",
+          "source_node_id": "node_out_security",
+          "target_node_id": "node_out_decide_sec_search",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_6a",
+          "source_node_id": "node_out_decide_sec_search",
+          "target_node_id": "node_out_decide_dwell",
+          "probability_weight": 0.9,
+          "condition_guard": "",
+          "port_index": 0,
+          "properties": {
+            "label": "cleared_primary_scan"
+          }
+        },
+        {
+          "id": "conn_out_6b",
+          "source_node_id": "node_out_decide_sec_search",
+          "target_node_id": "node_out_bag_search",
+          "probability_weight": 0.1,
+          "condition_guard": "",
+          "port_index": 1,
+          "properties": {
+            "label": "flagged_for_secondary_search"
+          }
+        },
+        {
+          "id": "conn_out_6c",
+          "source_node_id": "node_out_bag_search",
+          "target_node_id": "node_out_decide_dwell",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_7",
+          "source_node_id": "node_out_decide_dwell",
+          "target_node_id": "node_out_dutyfree",
+          "probability_weight": 0.4,
+          "condition_guard": "",
+          "port_index": 1,
+          "properties": {
+            "label": "retail_shopping"
+          }
+        },
+        {
+          "id": "conn_out_7b",
+          "source_node_id": "node_out_decide_dwell",
+          "target_node_id": "node_out_foodcourt",
+          "probability_weight": 0.3,
+          "condition_guard": "",
+          "port_index": 2,
+          "properties": {
+            "label": "dining_and_coffee"
+          }
+        },
+        {
+          "id": "conn_out_8",
+          "source_node_id": "node_out_decide_dwell",
+          "target_node_id": "node_out_gate_q",
+          "probability_weight": 0.3,
+          "condition_guard": "",
+          "port_index": 0,
+          "properties": {
+            "label": "boarding_soon"
+          }
+        },
+        {
+          "id": "conn_out_9",
+          "source_node_id": "node_out_dutyfree",
+          "target_node_id": "node_out_gate_q",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_9b",
+          "source_node_id": "node_out_foodcourt",
+          "target_node_id": "node_out_gate_q",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_10",
+          "source_node_id": "node_out_gate_q",
+          "target_node_id": "node_out_gate_scan",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "conn_out_11",
+          "source_node_id": "node_out_gate_scan",
+          "target_node_id": "node_out_board_plane",
+          "probability_weight": 1.0,
+          "port_index": 0
+        }
+      ]
+    }
+  ]
+}

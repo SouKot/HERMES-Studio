@@ -1,0 +1,201 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t02_routing_starter",
+    "name": "Tutorial 2 Starter: Priority Routing & Conveyor Control",
+    "author": "HERMES Documentation",
+    "description": "Dual-branch fulfillment sorter ready for Tutorial 2 Script Studio logic (adaptive_route Shared Module, ZPA conveyor signal guard, runtime invariant, and live hot-swap)."
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 120.0,
+    "max_duration": 1800.0,
+    "random_seed": 101,
+    "mode": "des_only"
+  },
+  "abm_config": {
+    "enabled": false,
+    "model_name": "SFM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_0",
+        "name": "Fulfillment Mezzanine",
+        "elevation": 0.0,
+        "default_height": 4.5,
+        "visible": true
+      }
+    ],
+    "bounds": [-30.0, -20.0, 0.0, 30.0, 20.0, 10.0]
+  },
+  "elements": [
+    {
+      "id": "Source_Orders",
+      "name": "Order Infeed",
+      "kind": "source",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-18.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.5, 2.0, 1.2]},
+      "editor": {"graph_position": [-360.0, 0.0], "collapsed": false, "color": "#f39c12", "notes": "Orders arrive every 1.4 s avg"},
+      "properties": {"interarrival_time": {"type": "exponential", "mean": 1.4}, "priority": 1},
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_Intake",
+      "name": "Intake Buffer",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-12.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.2, 2.0, 0.8]},
+      "editor": {"graph_position": [-250.0, 0.0], "collapsed": false, "color": "#3498db", "notes": "Pre-sorter intake queue"},
+      "properties": {"capacity": 50, "discipline": "Priority"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Conveyor_Main",
+      "name": "Main ZPA Induction Conveyor",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-6.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [6.5, 1.2, 0.8]},
+      "editor": {"graph_position": [-120.0, 0.0], "collapsed": false, "color": "#2ecc71", "notes": "Bind conveyor_guard hook here"},
+      "properties": {"conveyor_mode": "accumulating", "speed": 1.6, "length": 6.5, "capacity": 10},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_Router",
+      "name": "Barcode Scanner & Diverter",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [0.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 2.0, 1.8]},
+      "editor": {"graph_position": [10.0, 0.0], "collapsed": false, "color": "#e67e22", "notes": "Slot 1 -> Standard, Slot 2 -> Express"},
+      "properties": {"servers": 1, "service_time": {"type": "deterministic", "value": 0.4}, "failure_model": "None"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_Standard",
+      "name": "Standard Pack Queue",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.5, -4.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.5, 1.8, 0.8]},
+      "editor": {"graph_position": [130.0, -80.0], "collapsed": false, "color": "#3498db", "notes": "Branch slot 1"},
+      "properties": {"capacity": 35, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_Standard",
+      "name": "Standard Pack Station",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [11.5, -4.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 1.8, 1.8]},
+      "editor": {"graph_position": [230.0, -80.0], "collapsed": false, "color": "#e67e22", "notes": ""},
+      "properties": {"servers": 1, "service_time": {"type": "exponential", "mean": 1.8}, "failure_model": "None"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_Express",
+      "name": "Express Overflow Queue",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.5, 4.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.5, 1.8, 0.8]},
+      "editor": {"graph_position": [130.0, 80.0], "collapsed": false, "color": "#1abc9c", "notes": "Branch slot 2"},
+      "properties": {"capacity": 35, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_Express",
+      "name": "Express Pack Station",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [11.5, 4.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 1.8, 1.8]},
+      "editor": {"graph_position": [230.0, 80.0], "collapsed": false, "color": "#e67e22", "notes": ""},
+      "properties": {"servers": 1, "service_time": {"type": "exponential", "mean": 1.2}, "failure_model": "None"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Sink_Shipped",
+      "name": "Outbound Shipping Dock",
+      "kind": "sink",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [17.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.5, 2.2, 1.2]},
+      "editor": {"graph_position": [340.0, 0.0], "collapsed": false, "color": "#e74c3c", "notes": ""},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Chart_Routing",
+      "name": "Lane Balance & Signal Telemetry",
+      "kind": "chart_station",
+      "library": "SimElements/Instrumentation",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [0.0, 9.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 2.0, 1.5]},
+      "editor": {"graph_position": [0.0, 180.0], "collapsed": false, "color": "#38bdf8", "notes": ""},
+      "properties": {"chart_type": "timeseries", "title": "Routing & Conveyor Balance"},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "Source_Orders", "source_port": "flow_out", "target_element": "Queue_Intake", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c2", "source_element": "Queue_Intake", "source_port": "flow_out", "target_element": "Conveyor_Main", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c3", "source_element": "Conveyor_Main", "source_port": "flow_out", "target_element": "Server_Router", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c4", "source_element": "Server_Router", "source_port": "flow_out", "target_element": "Queue_Standard", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c5", "source_element": "Server_Router", "source_port": "flow_out", "target_element": "Queue_Express", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 2},
+    {"id": "c6", "source_element": "Queue_Standard", "source_port": "flow_out", "target_element": "Server_Standard", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c7", "source_element": "Queue_Express", "source_port": "flow_out", "target_element": "Server_Express", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c8", "source_element": "Server_Standard", "source_port": "flow_out", "target_element": "Sink_Shipped", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c9", "source_element": "Server_Express", "source_port": "flow_out", "target_element": "Sink_Shipped", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 2}
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {"is_valid": true, "diagnostic_count": 0, "validator_version": "1.0.0", "diagnostics": []},
+  "product": {"name": "Fulfillment Parcel", "mesh_type": "box", "color": [0.95, 0.72, 0.25], "width": 0.45, "height": 0.45, "depth": 0.45}
+}

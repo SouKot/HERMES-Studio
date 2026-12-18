@@ -1,0 +1,89 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t01_cell_starter",
+    "name": "Tutorial 1 Starter: 3-Stage Manufacturing Cell",
+    "author": "HERMES Documentation",
+    "description": "Starter layout with Source_Raw, Queue_CNC, and Server_CNC. Complete Tutorial 1 by adding Conveyor_Transfer (ZPA), Queue_Assembly, Server_Assembly (MTBF/MTTR), Sink_Finished, and Chart_CellKPIs."
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 600.0,
+    "max_duration": 7200.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "abm_config": {
+    "enabled": false,
+    "model_name": "SFM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_0",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.5,
+        "visible": true
+      }
+    ],
+    "bounds": [-30.0, -20.0, 0.0, 30.0, 20.0, 10.0]
+  },
+  "elements": [
+    {
+      "id": "Source_Raw",
+      "name": "Raw Parts Infeed",
+      "kind": "source",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-18.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.5, 2.0, 1.2]},
+      "editor": {"graph_position": [-360.0, 0.0], "collapsed": false, "color": "#f39c12", "notes": "Poisson arrivals (mean 3.0 s)"},
+      "properties": {"interarrival_time": {"type": "exponential", "mean": 3.0}, "priority": 0},
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_CNC",
+      "name": "CNC Staging Buffer",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-12.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.5, 2.0, 0.8]},
+      "editor": {"graph_position": [-250.0, 0.0], "collapsed": false, "color": "#3498db", "notes": "FIFO input buffer"},
+      "properties": {"capacity": 40, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_CNC",
+      "name": "CNC Machining Center (c=2)",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-7.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.2, 1.8]},
+      "editor": {"graph_position": [-140.0, 0.0], "collapsed": false, "color": "#e67e22", "notes": "Dual-spindle CNC station"},
+      "properties": {"servers": 2, "service_time": {"type": "triangular", "min": 3.0, "mode": 4.5, "max": 6.5}, "failure_model": "None"},
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c_src_qcnc", "source_element": "Source_Raw", "source_port": "flow_out", "target_element": "Queue_CNC", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c_qcnc_cnc", "source_element": "Queue_CNC", "source_port": "flow_out", "target_element": "Server_CNC", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1}
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {"is_valid": true, "diagnostic_count": 0, "validator_version": "1.0.0", "diagnostics": []},
+  "product": {"name": "Machined Part", "mesh_type": "box", "color": [0.25, 0.75, 0.95], "width": 0.45, "height": 0.45, "depth": 0.45}
+}

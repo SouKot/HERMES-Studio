@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Q&A, Modeling Help & Show & Tell
+    url: https://github.com/SouKot/HERMES-Studio/discussions
+    about: Ask usage or HermesAPI questions and share your .scenespec.json models with the community.
+  - name: Documentation Portal
+    url: https://soukot.github.io/HERMES-Studio/
+    about: Guides, 3 step-by-step tutorials, 279-helper HermesAPI reference, and troubleshooting.

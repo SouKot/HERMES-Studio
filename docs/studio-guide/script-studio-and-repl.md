@@ -1,0 +1,41 @@
+# Script Studio & Embedded Julia REPL
+
+Click **`Scripts`** in the top-right toolbar (or click **Edit in Script Studio** inside any element's **Hooks** Inspector tab) to open **Script Studio** — HERMES Studio's embedded Julia domain IDE powered by **`HermesAPI`** (`HermesScripting`).
+
+## 1. Three-Tier Scripting Architecture
+
+HERMES separates reusable code from element bindings so models stay modular and maintainable:
+
+1. **Shared Script Modules (`Module Functions`):** Store reusable, parameterized Julia functions inside named modules (`UserModelModule`). Supports two sharing modes across scenes:
+   - **`Import Copy`:** Copies the module verbatim into the `.scenespec` so the file stays 100% self-contained when shared.
+   - **`Link Reference`:** Links to a shared library definition for multi-model teams.
+2. **Element Lifecycle & Event Hooks:** Bind `on_entry`, `on_service_start`, `on_service_complete`, `on_exit`, `on_pull`, `on_event` (plus model-level `on_init` / `on_step` / `on_end`) on any component to either a **Shared Module Function** (via dropdown in the **Hooks** Inspector tab) or an inline hook block.
+3. **Flow Guards & Actions:** Lightweight boolean predicates or signal actions attached to connections and **Flow** view transitions.
+
+## 2. IDE Productivity Features
+
+![HERMES Script Studio IDE & HermesAPI](../assets/studio-guide/06_script_studio_ide.png)
+
+*Script Studio displaying the Script Explorer tree, syntax-highlighted Julia editor (`HermesAPI`), AST Safe Mode validation, `REPL` drawer toggle, and `Ctrl+S` live hot-swap trigger.*
+
+- **Light/Dark Julia Syntax Highlighting & Font Size:** Follows Studio **ThemeManager** automatically, with an inline monospace font-size control in the toolbar.
+- **Two-Layer Context Autocomplete:** Live completion (150 ms debounce) merging **`HELPER_CATALOG` (`HermesAPI`, 279 helpers)** with **live Scene Element IDs, Port Symbols, and Signal Names** from your active `.scenespec`.
+- **`SimViz.*` Deprecation Hint:** Older `SimViz.<fn>` helper calls still run for zero-breakage compatibility, while Script Studio surfaces a gentle hint recommending `HermesAPI` imports or direct helper calls.
+- **Curated Snippet Templates:** Insert ready-to-adapt templates (`DES: Priority & Attribute Routing`, `Queue: Custom VIP / Preemptive Pull`, `Conveyor: Accumulate & Signal Downstream`, `Crowd: Threshold Evacuation Broadcast`, `V&V: Runtime Invariant Assertion`, and more) in one click.
+
+## 3. Server Validate & Live Hot-Swap (`++ctrl+s++`)
+
+You do **not** need to stop or restart a long-running simulation to refine custom routing or PLC logic:
+
+1. Edit any hook or Shared Module function in **Script Studio**.
+2. Press **`++ctrl+s++`** (or click **Validate & Apply**).
+3. HERMES validates the Julia AST via the IPC bridge and recompiles all active hooks live in memory without resetting the simulation clock `t`.
+4. If a syntax or runtime error occurs, the Studio surfaces the exact diagnostic line cleanly without crashing the engine.
+
+## 4. AST Safe Mode & Embedded Julia REPL
+
+- **AST Safe Mode (On by Default):** All user scripts execute inside an isolated `UserModelModule` governed by an AST allowlist/sandbox (blocking unsafe OS shell/filesystem/eval primitives in `.scenespec` models downloaded from the web).
+  - Keep **AST Safe Mode** enabled for shared or untrusted scenes; disable it only for trusted local models that explicitly require extra Julia stdlib calls.
+- **Interactive Julia REPL:** Use the bottom REPL pane in **Script Studio** to evaluate quick expressions, inspect active module functions, and query live simulation metrics interactively under `UserModelModule`.
+
+Dive into all 279 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).

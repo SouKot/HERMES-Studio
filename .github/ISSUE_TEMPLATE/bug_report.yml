@@ -1,0 +1,54 @@
+name: Bug Report
+description: Report a crash, install problem, rendering glitch, or unexpected simulation behavior.
+title: "[Bug]: "
+labels: ["bug-runtime"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping test **HERMES Studio v0.1.0-beta**!
+        Before submitting, please run `./hermes --verify-only` if this is a startup issue.
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating System
+      options:
+        - Ubuntu 24.04 LTS (x86_64)
+        - Ubuntu 22.04 LTS (x86_64)
+        - Fedora / Arch / Other Linux (x86_64)
+        - Windows 11 (x86_64)
+        - Windows 10 (x86_64)
+    validations:
+      required: true
+
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU & Driver / Rendering Flag
+      placeholder: "e.g., NVIDIA RTX 3070 (driver 580.x) / Intel Xe / --rendering-driver opengl3"
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Release Version
+      placeholder: "v0.1.0-beta"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened & steps to reproduce
+      description: Clear numbered steps, plus what you expected to happen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: "`./hermes --verify-only` / Copy Debug Info output"
+      description: Paste output from `./hermes --verify-only` or Studio's "Copy Debug Info for GitHub Issue" button.
+      render: text

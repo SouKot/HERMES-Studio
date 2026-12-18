@@ -1,0 +1,26 @@
+name: Verification / Math Question
+description: Question or discrepancy regarding an equation, V&V test case, or benchmark result.
+title: "[V&V]: "
+labels: ["verification"]
+body:
+  - type: input
+    id: reference
+    attributes:
+      label: Docs Page, Equation, or Benchmark Reference
+      placeholder: "e.g., verification/crowd-verification.md (RiMEA T4) or benchmarks/index.md (M/M/1)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Expected vs. Observed Result
+      description: Include parameters, random seed, hardware details (if benchmark), and exact numbers.
+    validations:
+      required: true
+
+  - type: textarea
+    id: model
+    attributes:
+      label: Optional minimal `.scenespec.json` or Julia snippet
+      render: text

@@ -1,0 +1,33 @@
+name: Feature / Domain Request
+description: Suggest a capability, component, scripting helper, or workflow improvement.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: domain
+    attributes:
+      label: Primary Domain
+      options:
+        - DES / Queueing / Conveyors
+        - Pedestrian / Crowd (SimCrowd)
+        - Script Studio / HermesAPI
+        - Studio UI / 2D / 3D / SimPlot
+        - Fire & Smoke CFD (Experimental Preview)
+        - Packaging / Installer / Docs
+    validations:
+      required: true
+
+  - type: textarea
+    id: workflow
+    attributes:
+      label: What workflow or industry problem are you modeling?
+      description: Brief context helps prioritize features that solve real engineering bottlenecks.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior or capability
+    validations:
+      required: true

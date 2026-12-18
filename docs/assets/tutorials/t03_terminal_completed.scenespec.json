@@ -1,0 +1,191 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t03_terminal_completed",
+    "name": "Tutorial 3 Completed: Coupled Crowd Egress & Security Gate Interlock",
+    "author": "HERMES Documentation",
+    "description": "Completed Tutorial 3 multi-paradigm model combining SimCrowd pedestrian dynamics (CSM) with DES hybrid_gate throttling (0.57 p/s normal) and emergency unlatch surge (1.80 p/s after t=30 s), plus Chart_Egress telemetry."
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 150.0,
+    "random_seed": 7,
+    "mode": "hybrid"
+  },
+  "abm_config": {
+    "enabled": true,
+    "model_name": "CSM",
+    "parameters": {
+      "relaxation_time": 0.5,
+      "neighbor_distance": 2.0,
+      "max_speed": 2.2
+    },
+    "pedestrian_profiles": [
+      {
+        "id": "profile_commuter",
+        "name": "Standard Terminal Passenger",
+        "speed_mean": 1.33,
+        "speed_std": 0.26,
+        "radius": 0.25
+      }
+    ]
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_0",
+        "name": "Concourse Level",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-10.0, -10.0, 0.0, 30.0, 20.0, 8.0]
+  },
+  "elements": [
+    {
+      "id": "WalkableRoom_Concourse",
+      "name": "Terminal Departure Concourse",
+      "kind": "walkable_room",
+      "library": "SimElements/ABM",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [-2.0, -1.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [20.0, 12.0, 0.1]},
+      "editor": {"graph_position": [40.0, 180.0], "collapsed": false, "color": "#64748b", "notes": "Navigable concourse floor slab"},
+      "properties": {"room_type": "corridor"},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "CrowdSpawner_Concourse",
+      "name": "Passenger Arrival Wave (100 Pax)",
+      "kind": "crowd_spawner",
+      "library": "SimElements/ABM",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [0.0, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [4.0, 6.0, 2.0]},
+      "editor": {"graph_position": [50.0, 50.0], "collapsed": false, "color": "#1abc9c", "notes": "Spawns 100 passengers with v0 ~ N(1.33, 0.26)"},
+      "properties": {"spawn_count": 100, "spawn_rate": 20.0, "profile_id": "profile_commuter", "target_exit_id": "ExitGoal_Exterior"},
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "kind": "flow", "direction": "output", "cardinality": "many"}],
+      "metric_ports": []
+    },
+    {
+      "id": "ObstacleWall_LeftConstriction",
+      "name": "Left Security Partition",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Spatial",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [0.4, 4.5, 2.4]},
+      "editor": {"graph_position": [150.0, 20.0], "collapsed": false, "color": "#7f8c8d", "notes": "Forms left flank of 1.0m gate aperture"},
+      "properties": {"is_impassable": true},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "ObstacleWall_RightConstriction",
+      "name": "Right Security Partition",
+      "kind": "obstacle_wall",
+      "library": "SimElements/Spatial",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.0, 5.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [0.4, 4.5, 2.4]},
+      "editor": {"graph_position": [150.0, 100.0], "collapsed": false, "color": "#7f8c8d", "notes": "Forms right flank of 1.0m gate aperture"},
+      "properties": {"is_impassable": true},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "HybridGate_Security",
+      "name": "Security Turnstile Aperture (1.0m)",
+      "kind": "hybrid_gate",
+      "library": "SimElements/Hybrid",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.0, 4.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.0, 1.0, 2.0]},
+      "editor": {"graph_position": [240.0, 50.0], "collapsed": false, "color": "#e67e22", "notes": "Normal: 0.57 p/s; Unlatched: 1.80 p/s at t=30 s"},
+      "properties": {
+        "aperture_width": 1.0,
+        "service_time_normal": 1.75,
+        "service_time_emergency": 0.55,
+        "alarm_unlatch_time": 30.0,
+        "target_flow_normal": 0.57,
+        "target_flow_emergency": 1.80
+      },
+      "input_ports": [{"id": "flow_in", "name": "Flow In", "kind": "flow", "direction": "input", "cardinality": "many"}],
+      "output_ports": [{"id": "flow_out", "name": "Flow Out", "kind": "flow", "direction": "output", "cardinality": "many"}],
+      "metric_ports": []
+    },
+    {
+      "id": "ExitGoal_Exterior",
+      "name": "Airside Concourse Exit",
+      "kind": "exit_goal",
+      "library": "SimElements/ABM",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [12.0, 3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 3.0, 2.4]},
+      "editor": {"graph_position": [380.0, 50.0], "collapsed": false, "color": "#2ecc71", "notes": "Safe airside egress target"},
+      "properties": {"radius": 2.5},
+      "input_ports": [{"id": "crowd_in", "name": "Crowd In", "kind": "flow", "direction": "input", "cardinality": "many"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Chart_Egress",
+      "name": "Turnstile Flow & Clearance Telemetry",
+      "kind": "chart_station",
+      "library": "SimElements/Instrumentation",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {"position": [6.0, 11.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 2.0, 1.5]},
+      "editor": {"graph_position": [240.0, 200.0], "collapsed": false, "color": "#38bdf8", "notes": "Streams aperture flow rate & Fruin LOS"},
+      "properties": {"chart_type": "timeseries", "title": "Terminal Gate Flow & Clearance"},
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c_spawner_gate", "source_element": "CrowdSpawner_Concourse", "source_port": "flow_out", "target_element": "HybridGate_Security", "target_port": "flow_in", "link_type": "flow", "enabled": true, "ordering": 1},
+    {"id": "c_gate_exit", "source_element": "HybridGate_Security", "source_port": "flow_out", "target_element": "ExitGoal_Exterior", "target_port": "crowd_in", "link_type": "flow", "enabled": true, "ordering": 1}
+  ],
+  "flow_graphs": [
+    {
+      "id": "flow_passenger_checkpoint",
+      "name": "Passenger Checkpoint Itinerary",
+      "nodes": [
+        {"id": "n_spawner", "name": "Concourse Arrival", "element_id": "CrowdSpawner_Concourse", "node_type": "start", "graph_position": [50.0, 100.0]},
+        {"id": "n_gate", "name": "Security Gate", "element_id": "HybridGate_Security", "node_type": "process", "graph_position": [220.0, 100.0]},
+        {"id": "n_exit", "name": "Airside Exit", "element_id": "ExitGoal_Exterior", "node_type": "end", "graph_position": [400.0, 100.0]}
+      ],
+      "connections": [
+        {"id": "fc1", "source_node_id": "n_spawner", "target_node_id": "n_gate"},
+        {"id": "fc2", "source_node_id": "n_gate", "target_node_id": "n_exit"}
+      ],
+      "scopes": [
+        {
+          "id": "scope_concourse",
+          "name": "Concourse Movement Scope",
+          "enclosed_node_ids": ["n_spawner", "n_gate"],
+          "boundary_events": [],
+          "properties": {"graph_position": [40.0, 60.0], "color": "#1e293b"}
+        }
+      ]
+    }
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {"is_valid": true, "diagnostic_count": 0, "validator_version": "1.0.0", "diagnostics": []}
+}

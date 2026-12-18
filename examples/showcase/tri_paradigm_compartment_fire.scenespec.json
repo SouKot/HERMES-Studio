@@ -1,0 +1,542 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "tri_paradigm_compartment_fire",
+    "name": "Terminal Gate B4 Compartment Fire (Tri-Paradigm)",
+    "author": "Hermes CFD & Multi-Physics",
+    "description": "Coupled tri-paradigm benchmark: DES baggage handling conveyor system, ABM passenger concourse evacuation, and 3D Navier-Stokes buoyant smoke & fire plume dynamics."
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 3600.0,
+    "mode": "tri_paradigm"
+  },
+  "abm_config": {
+    "enabled": true,
+    "model_name": "SFM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_0",
+        "name": "Ground Floor",
+        "elevation": 0.0,
+        "default_height": 4.5,
+        "visible": true
+      }
+    ],
+    "bounds": [-50.0, -50.0, 0.0, 50.0, 50.0, 10.0]
+  },
+  "elements": [
+    {
+      "id": "FluidDomain_GateB4",
+      "name": "Terminal Gate B4 CFD Domain",
+      "kind": "fluid_domain",
+      "library": "SimElements/Fluid",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-6.0, -5.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [12.0, 10.0, 4.0]
+      },
+      "editor": {
+        "graph_position": [-120.0, -100.0],
+        "collapsed": false,
+        "color": "#e67e22",
+        "notes": "3D Navier-Stokes fluid domain"
+      },
+      "properties": {
+        "resolution_x": 32,
+        "resolution_y": 28,
+        "resolution_z": 20,
+        "ambient_temp_k": 293.15,
+        "turbulence_model": "deardorff",
+        "cfl_target": 0.8,
+        "radiation_enabled": true,
+        "auto_makeup_air": true
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Burner_BaggageCart",
+      "name": "Baggage Tug Battery Fire",
+      "kind": "fire_burner",
+      "library": "SimElements/Fluid",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-1.0, -1.0, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [1.2, 1.2, 0.4]
+      },
+      "editor": {
+        "graph_position": [-20.0, -20.0],
+        "collapsed": false,
+        "color": "#e74c3c",
+        "notes": "350 kW t-squared fast fire"
+      },
+      "properties": {
+        "hrr_kw": 350.0,
+        "fuel_type": "methane",
+        "ramp_type": "t2_fast",
+        "growth_time_sec": 15.0,
+        "soot_yield": 0.02,
+        "co_yield": 0.005
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Vent_CeilingExhaust",
+      "name": "Ceiling Smoke Exhaust Vent",
+      "kind": "fluid_vent",
+      "library": "SimElements/Fluid",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-1.0, -1.0, 3.8],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [2.0, 2.0, 0.2]
+      },
+      "editor": {
+        "graph_position": [-20.0, -20.0],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": "Ceiling ventilation exhaust"
+      },
+      "properties": {
+        "vent_type": "exhaust",
+        "face": "z_max",
+        "boundary": "z_max",
+        "volume_flow": 2.5
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Detector_OpticalSmoke",
+      "name": "Ceiling Optical Smoke Detector",
+      "kind": "virtual_detector",
+      "library": "SimElements/Fluid",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-1.0, -1.0, 3.5],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [0.3, 0.3, 0.2]
+      },
+      "editor": {
+        "graph_position": [-20.0, -20.0],
+        "collapsed": false,
+        "color": "#f39c12",
+        "notes": "Optical extinction sensor"
+      },
+      "properties": {
+        "sensor_type": "smoke_detector",
+        "quantity": "extinction_k",
+        "trip_threshold": 0.05
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [
+        {
+          "id": "signal",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Signal"
+        }
+      ]
+    },
+    {
+      "id": "Source_Luggage",
+      "name": "Check-in Luggage Infeed",
+      "kind": "source",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-5.0, -3.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [1.8, 1.5, 1.0]
+      },
+      "editor": {
+        "graph_position": [-100.0, -70.0],
+        "collapsed": false,
+        "color": "#f39c12",
+        "notes": ""
+      },
+      "properties": {
+        "interarrival_time": {
+          "type": "exponential",
+          "mean": 4.0
+        },
+        "priority": 0
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many"
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Queue_Inspection",
+      "name": "Pre-Screening Queue",
+      "kind": "queue",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-2.5, -3.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [2.0, 1.5, 0.8]
+      },
+      "editor": {
+        "graph_position": [-50.0, -70.0],
+        "collapsed": false,
+        "color": "#3498db",
+        "notes": ""
+      },
+      "properties": {
+        "capacity": 15,
+        "discipline": "fifo"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many"
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Server_XRay",
+      "name": "Baggage X-Ray Scanner",
+      "kind": "server",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [0.0, -3.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [2.0, 1.5, 1.6]
+      },
+      "editor": {
+        "graph_position": [0.0, -70.0],
+        "collapsed": false,
+        "color": "#e67e22",
+        "notes": ""
+      },
+      "properties": {
+        "servers": 2,
+        "service_time": {
+          "type": "exponential",
+          "mean": 5.0
+        }
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many"
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Conveyor_Outfeed",
+      "name": "Gate Transfer Belt",
+      "kind": "conveyor",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [3.0, -3.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [3.0, 1.0, 0.8]
+      },
+      "editor": {
+        "graph_position": [60.0, -70.0],
+        "collapsed": false,
+        "color": "#2ecc71",
+        "notes": ""
+      },
+      "properties": {
+        "speed": 1.2,
+        "length": 3.0,
+        "capacity": 6
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many"
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Sink_AircraftHold",
+      "name": "Aircraft Hold Loading",
+      "kind": "sink",
+      "library": "SimElements/DES",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [5.2, -3.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [1.8, 1.5, 1.0]
+      },
+      "editor": {
+        "graph_position": [104.0, -70.0],
+        "collapsed": false,
+        "color": "#e74c3c",
+        "notes": ""
+      },
+      "properties": {
+        "record_sojourn": true
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "name": "Flow In",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many"
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "Crowd_GatePax",
+      "name": "Gate Concourse Passengers",
+      "kind": "crowd_spawner",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [-4.0, 2.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [2.0, 2.0, 1.0]
+      },
+      "editor": {
+        "graph_position": [-80.0, 50.0],
+        "collapsed": false,
+        "color": "#9b59b6",
+        "notes": ""
+      },
+      "properties": {
+        "spawn_rate": 1.2,
+        "agent_count": 24,
+        "target_count": 24,
+        "flow_rate": 1.2,
+        "initial_speed": 1.45,
+        "preferred_speed": 1.45,
+        "center_x": -4.0,
+        "center_y": 2.5,
+        "goal_x": 4.5,
+        "goal_y": 2.5,
+        "target_x": 4.5,
+        "target_y": 2.5
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "name": "Flow Out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many"
+        }
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "Exit_EmergencyEgress",
+      "name": "Concourse Emergency Exit",
+      "kind": "exit_goal",
+      "library": "SimElements/Crowd",
+      "library_version": "1.0.0",
+      "level_id": "level_0",
+      "transform": {
+        "position": [4.5, 2.5, 0.0],
+        "rotation": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [2.0, 1.5, 2.0]
+      },
+      "editor": {
+        "graph_position": [90.0, 50.0],
+        "collapsed": false,
+        "color": "#1abc9c",
+        "notes": ""
+      },
+      "properties": {
+        "radius": 2.0,
+        "center_x": 4.5,
+        "center_y": 2.5
+      },
+      "input_ports": [
+        {
+          "id": "crowd_in",
+          "name": "Crowd In",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many"
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "source_element": "Source_Luggage",
+      "source_port": "flow_out",
+      "target_element": "Queue_Inspection",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c2",
+      "source_element": "Queue_Inspection",
+      "source_port": "flow_out",
+      "target_element": "Server_XRay",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c3",
+      "source_element": "Server_XRay",
+      "source_port": "flow_out",
+      "target_element": "Conveyor_Outfeed",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c4",
+      "source_element": "Conveyor_Outfeed",
+      "source_port": "flow_out",
+      "target_element": "Sink_AircraftHold",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    }
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {
+    "is_valid": true,
+    "diagnostic_count": 0,
+    "validator_version": "1.0.0",
+    "diagnostics": []
+  },
+  "product": {
+    "name": "LuggageBag",
+    "mesh_type": "box",
+    "color": [0.25, 0.75, 0.95],
+    "width": 0.45,
+    "height": 0.45,
+    "depth": 0.45
+  }
+}
+

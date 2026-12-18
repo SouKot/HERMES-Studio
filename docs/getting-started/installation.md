@@ -61,7 +61,7 @@
 === "Windows (x86_64)"
 
     !!! note "Windows Portable `.zip` Coming Next"
-        Initial `v0.1.0-beta` (Wave 1) ships **Linux `x86_64`** first. The **Windows `x86_64`** portable `.zip` will be attached to GitHub Releases ahead of Wave 2.
+        Initial `v0.1.0-beta` ships **Linux `x86_64`** first. The **Windows `x86_64`** portable `.zip` is planned for an upcoming beta update on GitHub Releases.
 
     1. Download `HERMES-0.1.0-beta-windows-x86_64-community.zip` and its `.sha256` checksum file from GitHub Releases.
     2. Verify the archive hash in PowerShell:
@@ -113,6 +113,7 @@ The launcher resolves license files strictly locally using this precedence order
 | :--- | :--- | :--- |
 | **Permitted Use** | Learning, academic research, open evaluation, non-commercial prototyping | Client-billed deliverables, consulting, commercial digital twins |
 | **Active Domains** | `core`, `des`, `crowd`, `studio_fx`, `verification`, `fluid` *(Experimental Preview on CPU)* | Commercial domain packs, multi-core/GPU compute tiers, team/air-gap options |
+| **Solver Compute & Add-Ons** | Multi-threaded CPU solvers only (GPU used for 3D viewport rendering only; CUDA/GPU solver compute and `SimOptim` excluded) | Multi-core CPU + GPU/CUDA solver acceleration (upcoming Pro/GPU builds) & optional `SimOptim` pack |
 | **Charts, CSV & Dossier Exports** | Full interactive PNG, CSV & Verification Dossier Markdown exports with a subtle **Community Edition** attribution footer | Clean unbranded client deliverables & standalone read-only Viewer exports |
 
 Next: follow [Your First 5 Minutes in HERMES Studio](first-5-minutes.md) or browse the [Studio Reference Manual](../studio-guide/index.md).

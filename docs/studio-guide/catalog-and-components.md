@@ -78,7 +78,7 @@ See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix)
 ## 10. Fire & Fluid Dynamics *(Experimental Preview)*
 
 !!! warning "Experimental Preview — Not Certified for Regulatory Fire Engineering Sign-Off"
-    The components below run on CPU/preview kernels in Community Beta `v0.1.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for `v0.5+` (Phase `CM.6`). See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
+    The components below run on CPU/preview kernels in Community Beta `v0.1.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for an upcoming `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
 
 | Component | `kind` | Purpose |
 | :--- | :--- | :--- |

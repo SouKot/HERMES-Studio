@@ -20,6 +20,9 @@ Every performance figure on this page was **measured directly without extrapolat
     - **Host Alloc / Step:** CPU heap memory allocated per simulation step (`<= 0.1 MB` avoids garbage-collection stutter).
     - **Scope Note:** `SimDES.jl` open-core DES benchmarks live on [Benchmark Methodology & DES Results](index.md); the tables below benchmark HERMES Studio's `SimCrowd` engine alongside peer scripts under `benchmarks/crowd_peers/`.
 
+!!! note "Community Edition (`v0.1.0-beta`) Uses CPU Solvers Only"
+    The **Community Edition (`v0.1.0-beta`)** desktop bundle ships **multi-threaded CPU solvers only** (your GPU is used solely for Godot 4 3D viewport rendering). On CPU alone, `SimCrowd CSM-V3` runs `50,000` agents at **`4.45 ms/step` (`11.24×` real time on 8 threads)** — roughly `10×` faster than `JuPedSim 1.4.2`. The **RTX 3070 CUDA** rows below benchmark `SimCrowd`'s GPU kernels slated for upcoming Pro/GPU builds.
+
 ---
 
 ## 1. Cross-Library Open-Corridor Scaling (`SimCrowd` 1T/8T/GPU vs. `JuPedSim 1.4.2` & `Agents.jl v7.1.3`)

@@ -1,6 +1,6 @@
 # Changelog
 
-## `v0.1.0-beta` — 2026-12-18 (Community Edition, Wave 1)
+## `v0.1.0-beta` — 2026-12-18 (Community Edition Beta)
 
 First public Community Beta release of **HERMES Studio**, built on the registered open-core Julia packages [`SimCore.jl v0.3.0`](https://github.com/SouKot/SimCore.jl) and [`SimDES.jl v0.2.0`](https://github.com/SouKot/SimDES.jl) (both live in Julia General).
 
@@ -17,7 +17,7 @@ First public Community Beta release of **HERMES Studio**, built on the registere
 - **First-5-Minutes Onboarding:** 2×2 Welcome Hub starter cards, 6-step guided speech-bubble tour, themed About/License panel, and sanitized error dialog with one-click debug info copy.
 - **Documentation & Proof Suite:** 34-page Zensical docs portal at [https://soukot.github.io/HERMES-Studio/](https://soukot.github.io/HERMES-Studio/), 3 guided tutorials (`t01`–`t03`), 25 cookbook recipes, and standalone reproducible peer benchmarks.
 
-### Hardening & Bundle Size (`BH.1`)
+### Packaging & Security
 - Linux Community tarball shrunk from `361 MB` to **`290 MB`** (`sys.so` stripped of DWARF debug tables + `--strip-metadata`, `bin/julia` removed, `bin/hermes-engine` stripped).
 - Optional proprietary modules (`SimOptim` and third-party commercial adapters) are excluded from Community bundles.
 - Verified with `18/18` automated red-team gates (`51/51` Script Studio reflection probes blocked) and clean-`HOME` smoke tests (`T01 7200s`, `T03 100/100` cleared at `150s`).
@@ -33,8 +33,10 @@ First public Community Beta release of **HERMES Studio**, built on the registere
   ./hermes --verify-only && ./hermes
   ```
 
-### Known Beta Limitations
-- **Linux `x86_64` first (Wave 1):** Windows `x86_64` portable `.zip` will be attached ahead of Wave 2.
-- **Unsigned beta binaries:** OS code signing / notarization is planned for `v0.2.0` (`CM.4`). Always verify SHA-256 checksums above.
-- **3D Fire & Smoke CFD (`SimFluid`):** Included strictly as **Experimental Preview** (CPU preview); not yet cleared for life-safety or regulatory reliance.
-- **Community export attribution:** Charts/CSV/Dossier exports carry a small Community Edition footer.
+### Community Edition Scope & Known Beta Limitations
+- **CPU-only simulation solvers (GPU compute disabled):** All simulation solvers (`SimDES`, `SimCrowd`, and `SimFluid`) run on multi-threaded CPU in this Community bundle; your GPU is used only for 3D Godot viewport rendering. GPU/CUDA solver compute is reserved for upcoming Pro/GPU releases.
+- **Optimization add-on excluded:** `SimOptim` is excluded from Community bundles.
+- **Linux `x86_64` first:** A portable Windows `x86_64` `.zip` will be added in an upcoming beta update.
+- **Unsigned beta binaries:** OS code signing / notarization is planned for `v0.2.0`. Always verify SHA-256 checksums above.
+- **3D Fire & Smoke CFD (`SimFluid`):** Included strictly as **Experimental Preview (CPU-only)**; not cleared for life-safety or regulatory reliance.
+- **Community export attribution:** Charts, CSVs, and Verification Dossier exports carry a small Community Edition footer.

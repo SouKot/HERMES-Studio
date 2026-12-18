@@ -47,7 +47,7 @@ Full derivations, verification tables, and reproducible benchmarks live in the [
 | Platform | Archive | Size | SHA-256 | Status |
 | :--- | :--- | ---: | :--- | :--- |
 | **Linux (`x86_64`)** | [`HERMES-0.1.0-beta-linux-x86_64-community.tar.gz`](https://github.com/SouKot/HERMES-Studio/releases/tag/v0.1.0-beta) | `290 MB` | `88b55897b882c6f8a2c41443d02a06fab2d54f81f0075ceef04a060154d2eafa` | **Available now** |
-| **Windows (`x86_64`)** | Portable `.zip` | — | — | Coming next (before Wave 2) |
+| **Windows (`x86_64`)** | Portable `.zip` | — | — | Coming soon (upcoming beta update) |
 
 ### Verify & Launch on Linux (`x86_64`)
 
@@ -59,6 +59,15 @@ cd HERMES-0.1.0-beta-linux-x86_64-community
 ```
 
 *(Optional)* Install a desktop menu entry with `./install_desktop_entry.sh`. For OpenGL fallback, pass `./hermes --studio-arg --rendering-driver --studio-arg opengl3`.
+
+### Community Edition (`v0.1.0-beta`) Scope & Limitations
+
+- **CPU-only simulation solvers (GPU compute disabled):** Both `SimCrowd` and `SimFluid` execute strictly on multi-threaded CPU in the Community bundle. Your GPU is used only by Godot 4 for 3D Vulkan/OpenGL viewport rendering. GPU/CUDA solver acceleration (`SimCrowd` & `SimFluid` GPU kernels) is reserved for upcoming Pro/GPU builds.
+- **Optimization add-on excluded:** `SimOptim` (multi-replication optimization studio) is not included in the Community bundle.
+- **3D Fire & Smoke CFD (`SimFluid`):** Included as an **Experimental Preview on CPU**; not cleared for life-safety or regulatory reliance.
+- **Platform availability:** Initial `v0.1.0-beta` ships Linux `x86_64` first; a portable Windows `x86_64` `.zip` is planned for an upcoming beta update.
+- **Unsigned beta binaries:** OS code signing / notarization is planned for `v0.2.0`; verify downloads with SHA-256 and `./hermes --verify-only`.
+- **Non-commercial license & export footer:** Free for learning, academic research, evaluation, and non-commercial prototyping (offline license valid through `2027-12-31`); exported charts, CSVs, and dossiers include a small Community Edition footer.
 
 ---
 

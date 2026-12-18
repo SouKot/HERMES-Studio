@@ -39,7 +39,7 @@ Each row shows one simulation domain, its underlying solver, release readiness b
 | :--- | :--- | :--- | :--- |
 | **Discrete Events & Queueing** | `SimDES.jl` (Serial + `ConservativePDESEngine`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Analytical $M/M/1$, $M/M/c$ Erlang-C, Pollaczek–Khinchine, Jackson networks, MTBF/MTTR (`94.7%` `src/` test coverage) |
 | **Conveyors & Material Handling** | `SimDES.jl` ZPA / Indexing Conveyors | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Conservation of items, photo-eye zone handoff, accumulation zero-overlap invariants |
-| **Pedestrian & Terminal Crowds** | `SimCrowd` (`CSM-V3`, `TTC`, `GCF`, `SFM`, `FMM`, `MLECM`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | `58/58 MUST` scorecard (`0` failures), Weidmann FD, Seyfried, RiMEA `T1–T15`, ISO 20414, `50k` GPU (`0.277 ms/step`) |
+| **Pedestrian & Terminal Crowds** | `SimCrowd` (`CSM-V3`, `TTC`, `GCF`, `SFM`, `FMM`, `MLECM`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | `58/58 MUST` scorecard (`0` failures), Weidmann FD, Seyfried, RiMEA `T1–T15`, ISO 20414, `50k` 8T CPU (`4.45 ms/step`); `50k` CUDA GPU (`0.277 ms/step`, upcoming Pro/GPU) |
 | **3D Fire & Smoke CFD** | `SimFluid` Low-Mach Solver | <span class="hermes-badge hermes-badge--experimental">Experimental Preview</span> | Preliminary Steckler compartment & Cleary detector interlock checks; full NIST FDS comparison suite queued |
 
 ## Quick Peek Across Authoring Modes
@@ -86,7 +86,7 @@ Each row shows one simulation domain, its underlying solver, release readiness b
 flowchart LR
     GUI["Godot 4 Studio (2D / 3D / Flow / Script Studio / SimPlot)"] <--> IPC["Authenticated Local IPC Bridge"]
     IPC <--> CORE["Open-Core Solvers (SimCore.jl + SimDES.jl)"]
-    IPC <--> CROWD["SimCrowd (CPU / CUDA GPU)"]
+    IPC <--> CROWD["SimCrowd (Multi-Core CPU in Beta; CUDA GPU in Pro)"]
     IPC <--> API["HermesScripting (279 HermesAPI Helpers)"]
     IPC -. "Experimental Preview" .-> CFD["SimFluid Low-Mach CFD"]
 ```

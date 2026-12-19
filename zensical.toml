@@ -9,39 +9,64 @@ repo_name = "SouKot/HERMES-Studio"
 edit_uri = "edit/main/docs/"
 
 nav = [
-  { "Home" = "index.md" },
   {
-    "Getting Started" = [
-      "getting-started/installation.md",
-      "getting-started/first-5-minutes.md",
+    "Start" = [
+      "index.md",
+      {
+        "Quickstart" = [
+          "getting-started/installation.md",
+          "getting-started/first-5-minutes.md",
+        ]
+      },
+      {
+        "Tutorials" = [
+          "tutorials/index.md",
+          "tutorials/01-manufacturing-cell-gui.md",
+          "tutorials/02-hermesapi-routing-and-conveyors.md",
+          "tutorials/03-coupled-crowd-des-terminal.md",
+        ]
+      },
+      {
+        "Help" = [
+          "troubleshooting/index.md",
+        ]
+      },
     ]
   },
   {
     "Studio Guide" = [
       "studio-guide/index.md",
-      "studio-guide/workspace-and-viewports.md",
-      "studio-guide/catalog-and-components.md",
-      "studio-guide/inspector-and-properties.md",
-      "studio-guide/flow-graphs-and-subgraphs.md",
-      "studio-guide/charts-and-live-telemetry.md",
-      "studio-guide/script-studio-and-repl.md",
-      "studio-guide/verification-dossier-builder.md",
-      "studio-guide/keyboard-shortcuts.md",
+      {
+        "Authoring" = [
+          "studio-guide/workspace-and-viewports.md",
+          "studio-guide/catalog-and-components.md",
+          "studio-guide/inspector-and-properties.md",
+          "studio-guide/flow-graphs-and-subgraphs.md",
+        ]
+      },
+      {
+        "Analysis" = [
+          "studio-guide/charts-and-live-telemetry.md",
+          "studio-guide/verification-dossier-builder.md",
+        ]
+      },
+      {
+        "Reference" = [
+          "studio-guide/keyboard-shortcuts.md",
+        ]
+      },
     ]
   },
   {
-    "Tutorials" = [
-      "tutorials/index.md",
-      "tutorials/01-manufacturing-cell-gui.md",
-      "tutorials/02-hermesapi-routing-and-conveyors.md",
-      "tutorials/03-coupled-crowd-des-terminal.md",
-    ]
-  },
-  {
-    "HermesAPI" = [
+    "Scripting" = [
       "scripting/index.md",
-      "scripting/execution-model.md",
-      "scripting/cookbook.md",
+      {
+        "Guide" = [
+          "studio-guide/script-studio-and-repl.md",
+          "scripting/execution-model.md",
+          "scripting/cookbook.md",
+        ]
+      },
       {
         "API Reference (279 Helpers)" = [
           "scripting/api/index.md",
@@ -56,23 +81,22 @@ nav = [
     ]
   },
   {
-    "Verification & Math" = [
+    "Theory & V&V" = [
       "verification/index.md",
       "verification/math-formulations.md",
-      "verification/des-verification.md",
-      "verification/crowd-verification.md",
-      "verification/experimental-fire-scope.md",
+      {
+        "Domain Dossiers" = [
+          "verification/des-verification.md",
+          "verification/crowd-verification.md",
+          "verification/experimental-fire-scope.md",
+        ]
+      },
     ]
   },
   {
     "Benchmarks" = [
       "benchmarks/index.md",
       "benchmarks/crowd-scaling.md",
-    ]
-  },
-  {
-    "Troubleshooting" = [
-      "troubleshooting/index.md",
     ]
   },
 ]
@@ -100,6 +124,7 @@ features = [
   "navigation.path",
   "navigation.sections",
   "navigation.tabs",
+  "navigation.tabs.sticky",
   "navigation.top",
   "navigation.tracking",
   "search.highlight",

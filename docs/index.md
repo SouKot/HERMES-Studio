@@ -4,10 +4,43 @@
 <span class="hermes-badge hermes-badge--mature">DES &amp; Crowd: V&amp;V Mature</span>
 <span class="hermes-badge hermes-badge--experimental">Fire &amp; Smoke CFD: Experimental Preview</span>
 
-**HERMES Studio** is a desktop 3D engineering simulation environment for **discrete-event systems (DES)**, **accumulating ZPA conveyors**, and **pedestrian crowd flow**, powered by a **Julia** solver engine, **Godot 4** 2D/3D viewports, and live **Dear ImGui / ImPlot** telemetry.
+**HERMES Studio** is a 100% offline, zero-telemetry 3D desktop app for **discrete-event systems (DES)**, **accumulating ZPA conveyors**, and **pedestrian crowd flow** — powered by **Julia**, **Godot 4**, and live **Dear ImGui / ImPlot** charts. Built on the registered open-source (AGPLv3) Julia packages [`SimCore.jl`](https://github.com/SouKot/SimCore.jl) and [`SimDES.jl`](https://github.com/SouKot/SimDES.jl).
 
-- **100% Offline, Zero Telemetry:** Models, analytics, and Community/Commercial license checks stay strictly local on your machine.
-- **Open-Core Foundation:** Built on the registered open-source (AGPLv3) Julia packages [`SimCore.jl`](https://github.com/SouKot/SimCore.jl) and [`SimDES.jl`](https://github.com/SouKot/SimDES.jl).
+<div class="grid cards" markdown>
+
+-   **Install & First 5 Minutes**
+
+    ---
+
+    Unpack the self-contained bundle (no Julia/Godot/Python needed) and run your first model in minutes.
+
+    [:octicons-arrow-right-24: Installation](getting-started/installation.md) · [First 5 Minutes](getting-started/first-5-minutes.md)
+
+-   **Guided Tutorials**
+
+    ---
+
+    Build a manufacturing cell, hot-swap custom `HermesAPI` routing, and couple crowd egress with DES baggage claim.
+
+    [:octicons-arrow-right-24: Browse Tutorials](tutorials/index.md)
+
+-   **Scripting & `HermesAPI`**
+
+    ---
+
+    Script Studio IDE, live hot-swap, AST Safe Mode, 25 copy-paste recipes, and all 279 helper signatures.
+
+    [:octicons-arrow-right-24: Scripting Overview](scripting/index.md) · [Cookbook](scripting/cookbook.md)
+
+-   **Theory, V&V & Benchmarks**
+
+    ---
+
+    Analytical queueing proofs, `58/58 MUST` crowd scorecards, experimental CFD scope, and reproducible peer benchmarks.
+
+    [:octicons-arrow-right-24: Theory & V&V](verification/index.md) · [Benchmarks](benchmarks/index.md)
+
+</div>
 
 ## Live Studio Showcase
 
@@ -90,9 +123,3 @@ flowchart LR
     IPC <--> API["HermesScripting (279 HermesAPI Helpers)"]
     IPC -. "Experimental Preview" .-> CFD["SimFluid Low-Mach CFD"]
 ```
-
-## Where to Start
-
-- **New to HERMES?** Follow [Installation](getting-started/installation.md) and [First 5 Minutes](getting-started/first-5-minutes.md).
-- **Evaluating Accuracy & Speed?** Review the [Verification Hub](verification/index.md), [Mathematical Formulations](verification/math-formulations.md), and [Reproducible Benchmarks](benchmarks/index.md).
-- **Writing Control Logic?** Browse [HermesAPI Reference & Cookbook](scripting/index.md).

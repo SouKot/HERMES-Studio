@@ -45,11 +45,11 @@ Measured directly on `N ∈ {1,000, 5,000, 10,000, 50,000}` agents at open conco
 | **`SimCrowd TTC`** | **RTX 3070 CUDA** | **0.142** | **0.160** | **0.172** | **0.306** | **`163.4×`** | **169.3 KB** |
 | **`SimCrowd CSM-V3`** | **RTX 3070 CUDA** | **0.138** | **0.143** | **0.179** | **0.277** | **`180.7×`** | **53.4 KB** |
 
-### Single-Thread Parity & Zero-Boxing ECS Wrapper Verification (`1T` / `8T` CPU vs. CUDA)
+### Single-Thread Parity & Low-Allocation Architecture (`1T` / `8T` CPU vs. CUDA)
 
 At `1` CPU thread (`1T`), `SimCrowd CSM-V3` (`18.760 ms`, `0.02 MB/step`) is **`2.34×` faster than `JuPedSim 1.4.2 CSM-V3`** (`43.983 ms`, native 1T C++) and **`2.09×` faster than `Agents.jl v7.1.3`** (`39.147 ms`, `78.28 MiB/step`), while **`SimCrowd CSM-V3` (`8T` CPU, `4.448 ms`)** reaches **`11.24×` real-time** at `50,000` agents on CPU alone—before moving to GPU (`0.277 ms/step` = **`158.8×` faster than `JuPedSim 1.4.2`** and **`141.3×` faster than `Agents.jl v7.1.3`**).
 
-1. **Before vs. After Function-Barrier Optimization:** Initial profiling caught `WeakKeyDict{World, Any}()` context unboxing causing dynamic dispatch inside the `50,000`-entity ECS gather/scatter loops (`82.583 ms / 251.93 MB` `1T`, `70.311 ms / 251.99 MB` `8T`), even though the underlying Morton `RadixSpatialHash` + `compute_csm_kernel!` + `2× XPBD` compute kernels took only `18.90 ms (1T)` / `4.60 ms (8T)` (`0.05 MB`). Adding concrete-typed function barriers (`_update_*_with_ctx!(ctx, ...)`) eliminated that dispatch overhead completely, cutting `CSM-V3` host allocations to **`0.02 MB` (`1T`) / `0.08 MB` (`8T`)** and achieving **`4.4×` (`1T`)** and **`15.8×` (`8T`)** step speedups across the CPU solvers.
+1. **Low-Allocation CPU Pipeline:** Preallocated contiguous buffers, Morton-ordered spatial hashing, and type-stable inner loops keep `CSM-V3` host allocations to **`0.02 MB` (`1T`) / `0.08 MB` (`8T`)** at `50,000` agents, avoiding garbage-collection pauses during interactive runs.
 2. **Why `Agents.jl` Allocates More (`78.28 MiB/step`) & Differs in Physics:** Our minimal `Agents.jl` benchmark loop allocates per-step neighbor/tuple state (`78.28 MiB` at `50k`) and omits rotational heading relaxation, wall segment repulsion, and XPBD contact projection; `SimCrowd`'s Morton CSR index + preallocated typed buffers keep `CSM-V3` allocations under `0.1 MB` on CPU and `53.4 KB` on CUDA.
 3. **GPU Residency (`GPUSimSession`):** Keeping agent arrays resident in VRAM across simulation frames bypasses per-step ECS gather/scatter altogether, reaching **`0.277 ms/step`** (`180.7×` real-time factor at `50,000` agents on RTX 3070).
 

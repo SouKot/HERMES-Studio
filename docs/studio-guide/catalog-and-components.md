@@ -7,11 +7,14 @@ You can place any component using either workflow:
 - **Drag and drop** directly from the **Catalog** onto either the **2D Canvas** (including directly inside a **Walkable Concourse / Room** or **Fluid Domain**) or the **3D Viewport** to place the element at the exact cursor coordinate (snapped to `0.25 m`) and select it immediately in the Inspector.
 - **Click** any Catalog item to spawn it near the center of your current 2D canvas view (auto-selected in the Inspector; repeated clicks cascade slightly so blocks never stack invisibly on top of each other).
 
-## 1. Material Handling
+## 1. Material Handling & Storage
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Belt / Roller Conveyor** | `conveyor` | Supports `free_flow` (continuous travel), `accumulating` (zero-pressure accumulation / ZPA photo-eye zones), and `indexing` (periodic step pulses). Supports curved spline waypoints, speed, zone length, and runtime-editable belt speed. |
+| **Belt / Roller Conveyor** | `conveyor` | Supports `free_flow` (continuous travel), `accumulating` (zero-pressure accumulation / ZPA photo-eye zones), and `indexing` (periodic step pulses). Enforces strict outlet-blocked and upstream-jam clamping with zero item loss or silent overrun. |
+| **Storage Rack** | `storage_rack` | 3D multi-bay, multi-level, single-deep or double-deep rack (`bays`, `levels`, `depth`) supporting `fifo`, `lifo`, `by_sku_zone` (ABC slotting), and `nearest_empty` putaway/retrieval policies plus `min_dwell_sec`. |
+| **Path Network** | `path_network` | Directed 1-way (`1W`) and 2-way (`2W`) floor guidepath graph (`Dijkstra` / `A*` shortest path, Connectivity Matrix, entity access-face docking, live node blocking/unblocking, and control areas). |
+| **Transporter / AGV Fleet** | `transporter` | Fixed-path material handling vehicles in two modes: **`:automatic`** (autonomous AGVs/AMRs with optional battery/charging) and **`:manual`** (forklifts/tuggers seizing licensed drivers from a linked `resource_pool`). |
 
 ## 2. Storage & Queues
 
@@ -19,20 +22,29 @@ You can place any component using either workflow:
 | :--- | :--- | :--- |
 | **Queue / Staging Buffer** | `queue` | Finite or infinite buffer capacity with 6 dispatch disciplines: `FIFO`, `LIFO`, `Priority`, `EDD` (Earliest Due Date), `SPT` (Shortest Processing Time), and `Custom` comparator hook (`entity_a, entity_b`). |
 
-## 3. Processing
+## 3. Processing & Flow Control
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$). **Pull policies:** `slot_order`, `round_robin`, `longest_queue`, `highest_fill`, `custom` (`on_pull` hook). **Processing modes:** `standard` auto timer or `custom` (`schedule_event!`). **Failures:** `None` or stochastic `MTBF / MTTR` breakdown & repair cycles. |
+| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$) with 7-state tracking (`Working`, `Setup`, `Wait Resource`, `Starved`, `Blocked`, `Failed`, `Off-Shift`). Supports generalized failure profiles (`operating_time`, `calendar_time`, `cycle_count`), `preempt_resume`, sequence-dependent changeover matrices, and `resource_pool` operator assignments. |
+| **Combiner (Pack / Join / Batch)** | `combiner` | Multi-port assembly/palletizing station joining a carrier (e.g. empty pallet) with BOM quantities of components (`pack`, `join`, `batch`) and attribute merge rules (`sum`, `max`, `concat`). |
+| **Separator (Unpack / Dismantle)** | `separator` | Splits packed carriers or batches back into original child entities (`unpack`) or copies (`split`), preserving child SKUs and attributes cleanly. |
+| **Diverter (Branch & Sorter)** | `diverter` | High-speed multi-branch sorter supporting `probabilistic` weights, `round_robin`, `shortest_queue`, `sequence_pattern`, `by_priority`, and visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`) with optional `overflow_port`. |
 
-## 4. I/O Boundary
+## 4. Resources & Shared Labor
+
+| Component | `kind` | Key Modes & Notes |
+| :--- | :--- | :--- |
+| **Resource Pool (Operators / Tools)** | `resource_pool` | Shared pool of human operators, maintenance technicians, licensed forklift drivers, or tooling fixtures. Supports skills tags, shift calendars, preemption policies, and optional walking along a `path_network`. |
+
+## 5. I/O Boundary
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
 | **Source / Infeed** | `source` | Entity generator supporting deterministic, exponential, Erlang, normal, triangular, and time-varying NHPP arrival patterns, batch arrivals, initial attributes, and max-entity caps. |
 | **Sink / Discharge** | `sink` | Terminal entity collector recording throughput, sojourn cycle time, and custom `on_entry` metrics/invariants. |
 
-## 5. Crowd & Pedestrian
+## 6. Crowd & Pedestrian
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
@@ -42,7 +54,7 @@ You can place any component using either workflow:
 | **Vertical Connector** | `vertical_connector` | Multi-floor circulation (`Stairs`, `Elevator`, `Escalator`) linking crowd movement seamlessly across vertical `Elev Z` levels. |
 | **Obstacle Barrier / Pillar** | `obstacle_wall` | Solid wall or structural pillar constraining pedestrian navigation; supports a `passable` flag for retractable stanchions or openable partitions. |
 
-## 6. Hybrid & Multi-Paradigm Coupling
+## 7. Hybrid & Multi-Paradigm Coupling
 
 See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix) for the exact runtime data/event channels connecting `SimDES`, `SimCrowd`, and `SimFluid`.
 
@@ -52,13 +64,13 @@ See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix)
 | **Hybrid Doorway / Gate** | `hybrid_gate` | Latchable/unlatchable doorway controlled by timers or `ControlNetwork` / `controller_plc` signals (used in RiMEA bottleneck & smoke-interlock models). |
 | **Transfer / Pickup Station** | `transfer_station` | Physical synchronization station (such as airport baggage claim carousels or staging docks) pairing discrete items with pedestrian agents. |
 
-## 7. Templates & Subgraphs
+## 8. Templates & Subgraphs
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
 | **Queue-Server Workcell** | `queue_server_station` | Pre-packaged composite queue + server workcell template ready to drop onto a canvas. Any custom group saved via **Template** also appears in this category. |
 
-## 8. Instrumentation & Scopes
+## 9. Instrumentation & Scopes
 
 | Component | `kind` | Purpose |
 | :--- | :--- | :--- |
@@ -69,16 +81,17 @@ See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix)
 | **3D Phase Scope** | `state_space_3d` | Three-variable trajectory phase plot (`ImPlot3D`) inside SimPlot. |
 | **X-Y Scatter Scope** | `xy_scatter` | Real-time bivariate scatter plot (for example, density vs. speed fundamental diagrams). |
 
-## 9. Data & Schedules
+## 10. Data & Schedules
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
 | **Data Table & Schedule (FIDS)** | `data_table` | Structured multi-column tabular schedule or lookup table with inline cell editing, CSV/JSON import, and **Verification Dossier** milestone role (`table_role == "verification_dossier"`). |
+| **Shift Schedule** | `shift_schedule` | Recurring shift and break calendar (`work` and `break` windows, `preempt_resume` vs. `finish_current`) attachable to sources, servers, resource pools, and transporters. |
 
-## 10. Fire & Fluid Dynamics *(Experimental Preview)*
+## 11. Fire & Fluid Dynamics *(Experimental Preview)*
 
-!!! warning "Experimental Preview — Not Certified for Regulatory Fire Engineering Sign-Off"
-    The components below run on CPU/preview kernels in Community Beta `v0.1.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for an upcoming `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
+!!! warning "Experimental Preview: Not Certified for Regulatory Fire Engineering Sign-Off"
+    The components below run on CPU/preview kernels in Community Beta `v0.2.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for a future `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
 
 | Component | `kind` | Purpose |
 | :--- | :--- | :--- |

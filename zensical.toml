@@ -19,11 +19,26 @@ nav = [
         ]
       },
       {
+        "Learn Simulation" = [
+          "concepts/index.md",
+          "concepts/simulation-in-15-minutes.md",
+          "concepts/bottlenecks-failures-and-changeovers.md",
+          "concepts/material-handling-and-networks.md",
+          "concepts/statistical-rigor-and-replications.md",
+        ]
+      },
+      {
         "Tutorials" = [
           "tutorials/index.md",
           "tutorials/01-manufacturing-cell-gui.md",
           "tutorials/02-hermesapi-routing-and-conveyors.md",
           "tutorials/03-coupled-crowd-des-terminal.md",
+          "tutorials/04-jackson-network-zero-code-vv.md",
+          "tutorials/05-manufacturing-line-shifts-changeovers-bottlenecks.md",
+          "tutorials/06-kitting-qc-diverter-depalletizing.md",
+          "tutorials/07-warehouse-racks-agv-forklifts-operators.md",
+          "tutorials/08-project-folders-hooks-custom-kpis.md",
+          "tutorials/conveyor-labs.md",
         ]
       },
       {
@@ -42,6 +57,7 @@ nav = [
           "studio-guide/catalog-and-components.md",
           "studio-guide/inspector-and-properties.md",
           "studio-guide/flow-graphs-and-subgraphs.md",
+          "studio-guide/project-folders-and-bundles.md",
         ]
       },
       {
@@ -63,12 +79,13 @@ nav = [
       {
         "Guide" = [
           "studio-guide/script-studio-and-repl.md",
+          "scripting/hooks-guide.md",
           "scripting/execution-model.md",
           "scripting/cookbook.md",
         ]
       },
       {
-        "API Reference (279 Helpers)" = [
+        "API Reference (309 Helpers)" = [
           "scripting/api/index.md",
           "scripting/api/core.md",
           "scripting/api/des.md",

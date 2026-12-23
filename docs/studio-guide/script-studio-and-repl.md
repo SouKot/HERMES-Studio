@@ -18,10 +18,17 @@ HERMES separates reusable code from element bindings so models stay modular and 
 
 *Script Studio displaying the Script Explorer tree, syntax-highlighted Julia editor (`HermesAPI`), AST Safe Mode validation, `REPL` drawer toggle, and `Ctrl+S` live hot-swap trigger.*
 
-- **Light/Dark Julia Syntax Highlighting & Font Size:** Follows Studio **ThemeManager** automatically, with an inline monospace font-size control in the toolbar.
-- **Two-Layer Context Autocomplete:** Live completion (150 ms debounce) merging **`HELPER_CATALOG` (`HermesAPI`, 279 helpers)** with **live Scene Element IDs, Port Symbols, and Signal Names** from your active `.scenespec`.
-- **`SimViz.*` Deprecation Hint:** Older `SimViz.<fn>` helper calls still run for zero-breakage compatibility, while Script Studio surfaces a gentle hint recommending `HermesAPI` imports or direct helper calls.
+- **Light/Dark Julia Syntax Highlighting & Font Size:** Follows Studio **ThemeManager** cleanly across Light and Dark palettes, with an inline monospace font-size control in the toolbar.
+- **Explorer Highlighting & `Used by:` Cross-References:** Jumping via Inspector **`Hooks -> + New Function`** or **`Def`** selects the exact `scripts/*.jl` file in the Explorer tree, scrolls directly to the function definition, and lists every element currently bound to it under `Used by:`.
+- **Two-Layer Context Autocomplete & `Essentials (~45)` Filter:** Toggle **`Essentials (~45)`** inside the right **Helpers** drawer to filter down to everyday `HermesAPI` helpers, or search the full catalog with 150 ms live autocomplete across helper signatures and Scene Element IDs.
+- **Structured Function Header Comments:** Functions created with **`+ New Function`** include plain-English parameter comments for `(station, item, sim)` plus tips on `println` and `log_event!`.
 - **Curated Snippet Templates:** Insert ready-to-adapt templates (`DES: Priority & Attribute Routing`, `Queue: Custom VIP / Preemptive Pull`, `Conveyor: Accumulate & Signal Downstream`, `Crowd: Threshold Evacuation Broadcast`, `V&V: Runtime Invariant Assertion`, and more) in one click.
+
+![Call Function Binding & Used By Cross-References](../assets/studio-guide/13_hooks_call_function_studio.png)
+
+*Opening a bound hook function in Script Studio highlights its module file in the Explorer tree, displays all `Used by:` bound elements, and shows inline parameter guidance.*
+
+See [Lifecycle Hooks & Custom Logic Guide](../scripting/hooks-guide.md) for a decision matrix and 10 tested recipes.
 
 ## 3. Server Validate & Live Hot-Swap (`++ctrl+s++`)
 
@@ -38,4 +45,4 @@ You do **not** need to stop or restart a long-running simulation to refine custo
   - Keep **AST Safe Mode** enabled for shared or untrusted scenes; disable it only for trusted local models that explicitly require extra Julia stdlib calls.
 - **Interactive Julia REPL:** Use the bottom REPL pane in **Script Studio** to evaluate quick expressions, inspect active module functions, and query live simulation metrics interactively under `UserModelModule`.
 
-Dive into all 279 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).
+Dive into all 309 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).

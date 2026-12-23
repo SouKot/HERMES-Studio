@@ -9,7 +9,7 @@ Combine continuous microscopic **pedestrian crowd simulation** (`SimCrowd` Colli
 
 - **Starter Pack:** [t03_terminal_starter.scenespec.json](../assets/tutorials/t03_terminal_starter.scenespec.json) *(contains concourse floor slab, 100-passenger wave spawner, left/right constriction partitions, and `ExitGoal_Exterior`)*
 - **Completed Reference:** [t03_terminal_completed.scenespec.json](../assets/tutorials/t03_terminal_completed.scenespec.json)
-- **Prerequisite:** Tutorials 1–2 recommended, or basic familiarity with the 2D/3D/Flow views ([Workspaces & Viewports](../studio-guide/workspace-and-viewports.md)).
+- **Prerequisite:** Tutorials 1–2 and [Material Handling & Networks](../concepts/material-handling-and-networks.md) recommended, plus basic familiarity with the 2D/3D/Flow views, CAD Zones, and `Labels (L)` ([Workspaces & Viewports](../studio-guide/workspace-and-viewports.md)).
 
 ## Multi-Paradigm Coupling Architecture
 

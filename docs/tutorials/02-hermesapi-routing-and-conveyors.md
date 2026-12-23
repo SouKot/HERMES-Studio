@@ -8,8 +8,8 @@ Extend a dual-lane fulfillment sorter with embedded **Julia `HermesAPI`** contro
 ## Downloads & Prerequisites
 
 - **Starter Pack:** [t02_routing_starter.scenespec.json](../assets/tutorials/t02_routing_starter.scenespec.json) *(dual-branch topology with no scripts yet)*
-- **Completed Reference:** [t02_routing_completed.scenespec.json](../assets/tutorials/t02_routing_completed.scenespec.json)
-- **Recommended Reading:** [Script Studio & Julia REPL](../studio-guide/script-studio-and-repl.md)
+- **Completed Reference:** [t02_routing_completed.hermes](../assets/tutorials/t02_routing_completed.hermes) *(portable Project Folder bundle using `Call Function` hooks)* or [t02_routing_completed.scenespec.json](../assets/tutorials/t02_routing_completed.scenespec.json)
+- **Recommended Reading:** [Lifecycle Hooks & Custom Logic Guide](../scripting/hooks-guide.md) and [Script Studio & Julia REPL](../studio-guide/script-studio-and-repl.md)
 
 ## Control & Routing Architecture
 
@@ -69,15 +69,16 @@ flowchart LR
     5. Emits normalized belt utilization on `:out_signal` for live telemetry and pulse visual effects.
     6. Records a structured runtime V&V assertion (`assert_invariant!`) instead of crashing execution if occupancy fluctuates.
 
-=== "2. Bind Hooks in the Inspector"
+=== "2. Bind `Call Function` Hooks in Inspector & Test with `Dry-Run`"
 
     Notice how cleanly your code separates **logic** (`routing_helpers.jl`) from **placement**:
 
-    1. Select **`Server_Router`** in **2D** or **Outliner** -> open the **`Hooks`** Inspector tab.
-       - Select event **`on_exit`** and bind it to `adaptive_route(ctx, 6)`.
-    2. Select **`Conveyor_Main`** -> open the **`Hooks`** Inspector tab.
-       - Select event **`on_entry`** and bind it to `conveyor_guard(ctx)`.
-    3. Keep **AST Safe Mode** enabled in Script Studio and press **`++ctrl+s++`** to validate both hooks against the Julia bridge.
+    1. Select **`Server_Router`** in **2D** or **Outliner** and open the **`Hooks`** Inspector tab.
+       - Expand **`ON_EXIT`**, ensure **Mode** is **`Call Function`** and **`Enable`** is checked, and pick or wrap `adaptive_route(ctx, 6)` inside a function `on_exit_server_router(station, item, sim)` (or click **`+ New Function`** to generate the stub).
+    2. Select **`Conveyor_Main`** and open **`Hooks -> ON_ENTRY`**.
+       - Bind `on_entry_conveyor_main(station, item, sim)` calling `conveyor_guard(current_ctx())`.
+    3. Click **`Dry-Run`** right beside the function selector to execute a mock invocation immediately without waiting for simulation start.
+    4. Keep **AST Safe Mode** enabled in Script Studio (`Used by:` displays bound elements automatically) and press **`++ctrl+s++`** (`Apply`) to validate both functions against the Julia bridge.
 
 === "3. Run & Inspect Live Counters and Signals"
 
@@ -109,7 +110,7 @@ flowchart LR
 | **Express Overflow Routing** | `:express_routed > 0` once `std_q >= threshold` | **Live Variable Dock** (`Tools -> Live Vars`) |
 | **Hot-Swap Continuity** | Simulation clock `t` continues uninterrupted across `++ctrl+s++`; Express share rises when `threshold` drops `6 -> 2` | Bottom clock `t` + `Rate` / SimPlot slope change |
 
-*(Compare directly with [t02_routing_completed.scenespec.json](../assets/tutorials/t02_routing_completed.scenespec.json) anytime.)*
+*(Compare directly with [t02_routing_completed.hermes](../assets/tutorials/t02_routing_completed.hermes) or [t02_routing_completed.scenespec.json](../assets/tutorials/t02_routing_completed.scenespec.json) anytime.)*
 
 ## Challenges to Try Next
 

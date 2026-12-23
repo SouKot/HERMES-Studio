@@ -1,0 +1,269 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t04_jackson_network",
+    "name": "Tutorial 4: Open 3-Node Jackson Network (Zero-Code V&V)",
+    "author": "HERMES Verification Lab",
+    "description": "Zero-code open 3-node Markovian queueing network with 60/40 probabilistic branching and a 20% rework feedback loop from Node 3 back to Node 1, verified against Jackson's exact product-form equations.",
+    "cad_zones": [
+      {
+        "label": "01 INTAKE & NODE 1",
+        "rect": [-19.0, -7.0, 24.0, 14.0]
+      },
+      {
+        "label": "02 PARALLEL BRANCHES (60% / 40%)",
+        "rect": [5.0, -7.0, 12.0, 14.0]
+      },
+      {
+        "label": "03 REWORK & EXIT (80% / 20%)",
+        "rect": [17.0, -7.0, 12.0, 14.0]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 600.0,
+    "max_duration": 7200.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-22.0, -14.0, 0.0, 32.0, 10.0, 5.0]
+  },
+  "scripts": [],
+  "elements": [
+    {
+      "id": "src_arrivals",
+      "name": "Job Arrivals (Exp 4.0s)",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [-16.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 180.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "exponential", "mean": 4.0},
+        "entity_type": "job",
+        "batch_size": 1,
+        "max_entities": 0
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "total_arrivals", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Arrivals"}]
+    },
+    {
+      "id": "q_node1",
+      "name": "Queue 1 (Intake + Rework)",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [-10.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 1.8, 0.8]},
+      "editor": {"graph_position": [190.0, 180.0], "color": "#3498db"},
+      "properties": {"capacity": 200, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Queue Length"}]
+    },
+    {
+      "id": "srv_node1",
+      "name": "Node 1 Station (Exp 1.8s)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [-4.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.6, 1.8, 1.4]},
+      "editor": {"graph_position": [340.0, 180.0], "color": "#2ecc71"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "exponential", "mean": 1.8}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"}]
+    },
+    {
+      "id": "div_split",
+      "name": "Branch Diverter (60/40)",
+      "kind": "diverter",
+      "level_id": "level_ground",
+      "transform": {"position": [2.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 2.0, 1.2]},
+      "editor": {"graph_position": [490.0, 180.0], "color": "#d97706"},
+      "properties": {
+        "routing_strategy": "probabilistic",
+        "switch_time_sec": 0.0,
+        "blocked_behavior": "block_upstream",
+        "weights": {"out_1": 0.6, "out_2": 0.4}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [
+        {"id": "out_1", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Branch 2 (60%)"},
+        {"id": "out_2", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Branch 3 (40%)"}
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "q_node2",
+      "name": "Queue 2 (Fast Line)",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [8.0, 3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 1.6, 0.8]},
+      "editor": {"graph_position": [650.0, 80.0], "color": "#3498db"},
+      "properties": {"capacity": 200, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Queue Length"}]
+    },
+    {
+      "id": "srv_node2",
+      "name": "Node 2 Station (Exp 3.0s)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [14.0, 3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.6, 1.8, 1.4]},
+      "editor": {"graph_position": [810.0, 80.0], "color": "#2ecc71"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "exponential", "mean": 3.0}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"}]
+    },
+    {
+      "id": "q_node3",
+      "name": "Queue 3 (Inspection)",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [8.0, -3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 1.6, 0.8]},
+      "editor": {"graph_position": [650.0, 280.0], "color": "#3498db"},
+      "properties": {"capacity": 200, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Queue Length"}]
+    },
+    {
+      "id": "srv_node3",
+      "name": "Node 3 Station (Exp 3.5s)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [14.0, -3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.6, 1.8, 1.4]},
+      "editor": {"graph_position": [810.0, 280.0], "color": "#2ecc71"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "exponential", "mean": 3.5}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"}]
+    },
+    {
+      "id": "div_rework",
+      "name": "Rework Diverter (80/20)",
+      "kind": "diverter",
+      "level_id": "level_ground",
+      "transform": {"position": [20.0, -3.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 2.0, 1.2]},
+      "editor": {"graph_position": [970.0, 280.0], "color": "#d97706"},
+      "properties": {
+        "routing_strategy": "probabilistic",
+        "switch_time_sec": 0.0,
+        "blocked_behavior": "block_upstream",
+        "weights": {"out_1": 0.8, "out_2": 0.2}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [
+        {"id": "out_1", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Pass Out (80%)"},
+        {"id": "out_2", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Rework Loop (20%)"}
+      ],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_exit",
+      "name": "Finished Exit",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [26.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [1130.0, 180.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": [{"id": "total_departures", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Departures"}]
+    },
+    {
+      "id": "chart_jackson",
+      "name": "Jackson Queue WIP & Util Scope",
+      "kind": "chart_station",
+      "level_id": "level_ground",
+      "transform": {"position": [2.0, -9.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 1.8, 1.8]},
+      "editor": {"graph_position": [490.0, 410.0], "color": "#8e44ad"},
+      "properties": {
+        "subplots": [
+          {
+            "id": "sp_wip",
+            "port_id": "P1",
+            "title": "Queue WIP Across 3 Nodes",
+            "type": "line",
+            "y_label": "jobs",
+            "autoscale": true,
+            "grid": {"col": 0, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "q_node1", "metric": "queue_length", "label": "Q1 Length", "color": "#0284c7"},
+              {"element_id": "q_node2", "metric": "queue_length", "label": "Q2 Length", "color": "#16a34a"},
+              {"element_id": "q_node3", "metric": "queue_length", "label": "Q3 Length", "color": "#d97706"}
+            ]
+          },
+          {
+            "id": "sp_util",
+            "port_id": "P2",
+            "title": "Station Utilizations (%)",
+            "type": "line",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 1, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "srv_node1", "metric": "utilization_pct", "label": "Node 1 Util %", "color": "#0284c7"},
+              {"element_id": "srv_node2", "metric": "utilization_pct", "label": "Node 2 Util %", "color": "#16a34a"},
+              {"element_id": "srv_node3", "metric": "utilization_pct", "label": "Node 3 Util %", "color": "#d97706"}
+            ]
+          }
+        ]
+      },
+      "input_ports": [
+        {"id": "P1", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Signal 1"},
+        {"id": "P2", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Signal 2"}
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "j1", "source_element": "src_arrivals", "source_port": "flow_out", "target_element": "q_node1", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j2", "source_element": "q_node1", "source_port": "flow_out", "target_element": "srv_node1", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j3", "source_element": "srv_node1", "source_port": "flow_out", "target_element": "div_split", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j4", "source_element": "div_split", "source_port": "out_1", "target_element": "q_node2", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j5", "source_element": "q_node2", "source_port": "flow_out", "target_element": "srv_node2", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j6", "source_element": "srv_node2", "source_port": "flow_out", "target_element": "snk_exit", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j7", "source_element": "div_split", "source_port": "out_2", "target_element": "q_node3", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j8", "source_element": "q_node3", "source_port": "flow_out", "target_element": "srv_node3", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j9", "source_element": "srv_node3", "source_port": "flow_out", "target_element": "div_rework", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j10", "source_element": "div_rework", "source_port": "out_1", "target_element": "snk_exit", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "j11", "source_element": "div_rework", "source_port": "out_2", "target_element": "q_node1", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

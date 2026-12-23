@@ -1,0 +1,346 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "v22a_manufacturing_line_bottlenecks",
+    "name": "CNC & Assembly Bottleneck Analysis (V2.2a: Shifts, Changeovers & 7-State KPIs)",
+    "author": "Hermes Manufacturing Lab",
+    "description": "Multi-stage manufacturing cell built with Shift Schedule, operating-time Weibull/constant & cycle-count failure modes, sequence-dependent SKU changeover matrix, tight WIP buffer blocking, GUI hooks.jl Call Function hooks, and SimPlot 7-state Bottleneck Breakdown.",
+    "cad_zones": [
+      {
+        "label": "01 SCHEDULING & INFEED",
+        "rect": [-2.0, -3.0, 11.0, 11.0]
+      },
+      {
+        "label": "02 CNC & CHANGEOVER",
+        "rect": [9.0, -3.0, 10.0, 11.0]
+      },
+      {
+        "label": "03 ASSEMBLY BOTTLENECK",
+        "rect": [19.0, -3.0, 11.0, 11.0]
+      },
+      {
+        "label": "04 PACK & ANALYTICS",
+        "rect": [30.0, -3.0, 12.0, 11.0]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-5.0, -5.0, 0.0, 45.0, 12.0, 5.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# GUI Call Function Hooks for CNC & Assembly Bottleneck Analysis (V2.2a)\n\n# Runs when an item enters q_staging: assigns cyclic SKU families (A, A, B, B, C, C)\n# so downstream srv_cnc triggers sequence-dependent changeover setups.\n#   station : this staging queue\n#   item    : flowing part handle\n#   sim     : simulation clock & context\nfunction on_entry_q_staging(station, item, sim)\n    seq = inc_global!(:lot_seq)\n    skus = (\"A\", \"A\", \"B\", \"B\", \"C\", \"C\")\n    sku = skus[mod1(seq, length(skus))]\n    set_attr!(item, :sku, sku)\n    if mod(seq, 6) == 1\n        log_event!(\"[LOT_SKU] Batch #$(seq) tagged $(sku) during $(shift_label(:sched_factory)) at t=$(round(sim.time; digits=1))s\")\n    end\n    return nothing\nend\n\n# Runs when srv_assembly finishes a unit: logs state percentages and active shift.\n#   station : srv_assembly handle\n#   item    : completed assembly handle\n#   sim     : simulation clock & context\nfunction on_service_complete_srv_assembly(station, item, sim)\n    pcts = station_state_pct(station)\n    st = station_state(station)\n    sc = shift_capacity_scale(:sched_factory)\n    set_gauge!(:assembly_working_pct, pcts.working_pct)\n    set_gauge!(:shift_scale, sc)\n    if mod(increment_counter!(:asm_completed), 5) == 0\n        log_event!(\"[BOTTLENECK] srv_assembly state=$(st) work=$(round(pcts.working_pct; digits=1))% fail=$(round(pcts.failed_pct; digits=1))%\")\n    end\n    return nothing\nend\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "sched_factory",
+      "name": "Factory Day/Swing Shift Calendar",
+      "kind": "shift_schedule",
+      "level_id": "level_ground",
+      "transform": {"position": [1.0, 5.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.6, 1.0]},
+      "editor": {"graph_position": [20.0, 104.0], "color": "#16a085"},
+      "properties": {
+        "cycle_length_s": 120.0,
+        "start_offset_s": 0.0,
+        "interruption_policy": "preempt_resume",
+        "windows": [
+          {"start_s": 0.0, "end_s": 50.0, "capacity_scale": 1.0, "kind": "work", "label": "Day Shift"},
+          {"start_s": 50.0, "end_s": 70.0, "capacity_scale": 0.0, "kind": "break", "label": "Meal Break"},
+          {"start_s": 70.0, "end_s": 120.0, "capacity_scale": 1.0, "kind": "work", "label": "Swing Shift"}
+        ],
+        "exceptions": []
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "active", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Shift Active"}]
+    },
+    {
+      "id": "src_infeed",
+      "name": "Raw Blank Infeed",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [1.0, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 1.5, 1.0]},
+      "editor": {"graph_position": [20.0, 30.0], "color": "#27ae60"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 1.5},
+        "entity_type": "housing_blank",
+        "batch_size": 1,
+        "max_entities": 0,
+        "priority": 1,
+        "shift_schedule_id": "sched_factory"
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "generation_count", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Generated Count"}]
+    },
+    {
+      "id": "q_staging",
+      "name": "Lot Staging & SKU Tagger",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [5.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 0.8]},
+      "editor": {"graph_position": [110.0, 30.0], "color": "#3498db"},
+      "properties": {
+        "capacity": 60,
+        "discipline": "FIFO",
+        "routing_rule": "fixed",
+        "hooks": {
+          "on_entry": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_entry_q_staging",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "occupancy", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Buffer Occupancy"}]
+    },
+    {
+      "id": "srv_cnc",
+      "name": "CNC Mill (Changeover + Wear)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [13.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.2, 2.2, 1.8]},
+      "editor": {"graph_position": [270.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.0},
+        "shift_schedule_id": "sched_factory",
+        "intake_mode": "slot_order",
+        "process_mode": "standard",
+        "routing_rule": "fixed",
+        "failure_model": "Generalized",
+        "failure_profiles": [
+          {
+            "name": "spindle_wear",
+            "clock_mode": "operating_time",
+            "ttf_dist": "constant",
+            "ttf_params": [18.0],
+            "ttr_dist": "constant",
+            "ttr_params": [5.0],
+            "interruption_policy": "preempt_resume",
+            "pause_off_shift": true
+          }
+        ],
+        "setup_policy": {
+          "attribute_key": "sku",
+          "first_part_setup": true,
+          "matrix": [
+            {"from": "__init__", "to": "A", "duration": 2.0},
+            {"from": "A", "to": "B", "duration": 2.5},
+            {"from": "B", "to": "C", "duration": 3.0},
+            {"from": "C", "to": "A", "duration": 2.0},
+            {"from": "*", "to": "*", "duration": 2.0}
+          ]
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [
+        {"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"},
+        {"id": "state", "kind": "metric", "direction": "output", "cardinality": "many", "name": "State"}
+      ]
+    },
+    {
+      "id": "q_wip12",
+      "name": "Tight Inter-Op WIP Buffer",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [19.0, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 2.0, 0.8]},
+      "editor": {"graph_position": [380.0, 30.0], "color": "#3498db"},
+      "properties": {
+        "capacity": 1,
+        "discipline": "FIFO",
+        "routing_rule": "fixed"
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Queue Length"}]
+    },
+    {
+      "id": "srv_assembly",
+      "name": "Assembly Cell (Bottleneck)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [24.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.2, 2.2, 1.8]},
+      "editor": {"graph_position": [490.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 4.8},
+        "shift_schedule_id": "sched_factory",
+        "intake_mode": "slot_order",
+        "process_mode": "standard",
+        "routing_rule": "fixed",
+        "failure_model": "Generalized",
+        "failure_profiles": [
+          {
+            "name": "tip_replace",
+            "clock_mode": "cycle_count",
+            "ttf_dist": "constant",
+            "ttf_params": [5.0],
+            "ttr_dist": "constant",
+            "ttr_params": [5.0],
+            "interruption_policy": "finish_current",
+            "pause_off_shift": true
+          }
+        ],
+        "hooks": {
+          "on_service_complete": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_service_complete_srv_assembly",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [
+        {"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"},
+        {"id": "state", "kind": "metric", "direction": "output", "cardinality": "many", "name": "State"}
+      ]
+    },
+    {
+      "id": "srv_pack",
+      "name": "Final Pack Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [31.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 1.8]},
+      "editor": {"graph_position": [630.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.2},
+        "shift_schedule_id": "sched_factory",
+        "intake_mode": "slot_order",
+        "process_mode": "standard",
+        "routing_rule": "fixed",
+        "failure_model": "None"
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [
+        {"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"},
+        {"id": "state", "kind": "metric", "direction": "output", "cardinality": "many", "name": "State"}
+      ]
+    },
+    {
+      "id": "snk_ship",
+      "name": "Finished Goods Out",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [37.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 1.5, 0.8]},
+      "editor": {"graph_position": [750.0, 30.0], "color": "#8e44ad"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "chart_bottleneck_hud",
+      "name": "Line Bottleneck & 7-State Chart",
+      "kind": "chart_station",
+      "level_id": "level_ground",
+      "transform": {"position": [34.0, 5.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.6, 1.8, 1.2]},
+      "editor": {"graph_position": [680.0, 104.0], "color": "#2b6cb0"},
+      "properties": {
+        "title": "7-State & Bottleneck Diagnostics",
+        "grid_rows": 2,
+        "grid_columns": 1,
+        "subplots": [
+          {
+            "id": "sp_bn_1",
+            "port_id": "P1",
+            "title": "Bottleneck & State Breakdown",
+            "type": "stacked_bar",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 0, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "srv_cnc", "metric": "working_pct", "label": "CNC Working %", "color": "#3fb950"},
+              {"element_id": "srv_cnc", "metric": "setup_pct", "label": "CNC Setup %", "color": "#39c5cf"},
+              {"element_id": "srv_cnc", "metric": "blocked_pct", "label": "CNC Blocked %", "color": "#d29922"},
+              {"element_id": "srv_cnc", "metric": "failed_pct", "label": "CNC Failed %", "color": "#f85149"},
+              {"element_id": "srv_cnc", "metric": "starved_pct", "label": "CNC Starved %", "color": "#6e7681"},
+              {"element_id": "srv_cnc", "metric": "off_shift_pct", "label": "CNC Off-Shift %", "color": "#3b434d"},
+              {"element_id": "srv_cnc", "metric": "bottleneck_score_pct", "label": "CNC Bottleneck %", "color": "#58a6ff"},
+              {"element_id": "srv_assembly", "metric": "working_pct", "label": "Asm Working %", "color": "#3fb950"},
+              {"element_id": "srv_assembly", "metric": "failed_pct", "label": "Asm Failed %", "color": "#f85149"},
+              {"element_id": "srv_assembly", "metric": "starved_pct", "label": "Asm Starved %", "color": "#6e7681"},
+              {"element_id": "srv_assembly", "metric": "off_shift_pct", "label": "Asm Off-Shift %", "color": "#3b434d"},
+              {"element_id": "srv_assembly", "metric": "bottleneck_score_pct", "label": "Asm Bottleneck %", "color": "#58a6ff"},
+              {"element_id": "srv_pack", "metric": "working_pct", "label": "Pack Working %", "color": "#3fb950"},
+              {"element_id": "srv_pack", "metric": "starved_pct", "label": "Pack Starved %", "color": "#6e7681"},
+              {"element_id": "srv_pack", "metric": "off_shift_pct", "label": "Pack Off-Shift %", "color": "#3b434d"},
+              {"element_id": "srv_pack", "metric": "bottleneck_score_pct", "label": "Pack Bottleneck %", "color": "#58a6ff"}
+            ]
+          },
+          {
+            "id": "sp_bn_2",
+            "port_id": "P2",
+            "title": "Bottleneck Score Over Time",
+            "type": "time_series",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 0, "row": 1, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "srv_cnc", "metric": "bottleneck_score_pct", "label": "CNC Bottleneck %", "color": "#39c5cf"},
+              {"element_id": "srv_assembly", "metric": "bottleneck_score_pct", "label": "Assembly Bottleneck %", "color": "#f85149"},
+              {"element_id": "srv_pack", "metric": "bottleneck_score_pct", "label": "Pack Bottleneck %", "color": "#3fb950"}
+            ]
+          }
+        ]
+      },
+      "input_ports": [
+        {"id": "P1", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Bottleneck Breakdown"},
+        {"id": "P2", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Bottleneck Score Trend"}
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c_src_stg", "source_element": "src_infeed", "source_port": "flow_out", "target_element": "q_staging", "target_port": "flow_in", "kind": "flow"},
+    {"id": "c_stg_cnc", "source_element": "q_staging", "source_port": "flow_out", "target_element": "srv_cnc", "target_port": "flow_in", "kind": "flow"},
+    {"id": "c_cnc_wip", "source_element": "srv_cnc", "source_port": "flow_out", "target_element": "q_wip12", "target_port": "flow_in", "kind": "flow"},
+    {"id": "c_wip_asm", "source_element": "q_wip12", "source_port": "flow_out", "target_element": "srv_assembly", "target_port": "flow_in", "kind": "flow"},
+    {"id": "c_asm_pck", "source_element": "srv_assembly", "source_port": "flow_out", "target_element": "srv_pack", "target_port": "flow_in", "kind": "flow"},
+    {"id": "c_pck_snk", "source_element": "srv_pack", "source_port": "flow_out", "target_element": "snk_ship", "target_port": "flow_in", "kind": "flow"}
+  ]
+}

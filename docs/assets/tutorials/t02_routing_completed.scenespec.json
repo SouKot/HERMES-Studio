@@ -35,12 +35,13 @@
     {
       "id": "routing_helpers",
       "name": "routing_helpers.jl",
-      "rel_path": "routing_helpers.jl",
+      "rel_path": "scripts/routing_helpers.jl",
       "order": 1,
+      "enabled": true,
       "sync_mode": "embedded",
       "library_ref": "",
       "origin_ref": "",
-      "code": "function adaptive_route(ctx, threshold::Real=6)\n    prio = attr(ctx, :priority, 0)\n    std_branch = connected_entity(ctx, :out_flow, 1)\n    exp_branch = connected_entity(ctx, :out_flow, 2)\n    std_q = queue_length(ctx, std_branch)\n    if prio >= 2 || std_q >= threshold\n        route_to!(ctx, exp_branch)\n        increment_counter!(ctx, :express_routed)\n        return \"express_branch\"\n    end\n    route_to!(ctx, std_branch)\n    increment_counter!(ctx, :standard_routed)\n    return \"standard_branch\"\nend\n\nfunction conveyor_guard(ctx)\n    occ = queue_length(ctx)\n    cap = max(1, capacity(ctx))\n    ratio = occ / cap\n    send_signal!(ctx, :out_signal, ratio)\n    ok = assert_invariant!(ctx, :zpa_capacity_bound, occ <= cap, \"Conveyor occupancy $(occ) <= $(cap)\")\n    if occ >= Int(round(0.8 * cap))\n        increment_counter!(ctx, :belt_high_water)\n        record_milestone!(ctx, :belt_high_water; value=ratio, passed=ok, note=\"ZPA occupancy >= 80%\")\n    end\nend\n"
+      "code": "# Shared Routing Helpers (scripts/routing_helpers.jl)\n\nfunction adaptive_route(ctx, threshold::Real=6)\n    prio = attr(ctx, :priority, 0)\n    std_branch = connected_entity(ctx, :out_flow, 1)\n    exp_branch = connected_entity(ctx, :out_flow, 2)\n    std_q = queue_length(ctx, std_branch)\n    if prio >= 2 || std_q >= threshold\n        route_to!(ctx, exp_branch)\n        increment_counter!(ctx, :express_routed)\n        return \"express_branch\"\n    end\n    route_to!(ctx, std_branch)\n    increment_counter!(ctx, :standard_routed)\n    return \"standard_branch\"\nend\n\nfunction conveyor_guard(ctx)\n    occ = queue_length(ctx)\n    cap = max(1, capacity(ctx))\n    ratio = occ / cap\n    send_signal!(ctx, :out_signal, ratio)\n    ok = assert_invariant!(ctx, :zpa_capacity_bound, occ <= cap, \"Conveyor occupancy $(occ) <= $(cap)\")\n    if occ >= Int(round(0.8 * cap))\n        increment_counter!(ctx, :belt_high_water)\n        record_milestone!(ctx, :belt_high_water; value=ratio, passed=ok, note=\"ZPA occupancy >= 80%\")\n    end\nend\n\n# Call Function Hook wrappers bound in Inspector -> Hooks\nfunction on_entry_conveyor_main(station, item, sim)\n    conveyor_guard(current_ctx())\n    return nothing\nend\n\nfunction on_exit_server_router(station, item, sim)\n    adaptive_route(current_ctx(), 6)\n    return nothing\nend\n"
     }
   ],
   "elements": [
@@ -89,7 +90,14 @@
         "speed": 1.6,
         "length": 6.5,
         "capacity": 10,
-        "hooks": {"on_entry": "conveyor_guard(ctx)"}
+        "hooks": {
+          "on_entry": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_entry_conveyor_main",
+            "args": []
+          }
+        }
       },
       "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
       "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
@@ -109,7 +117,14 @@
         "servers": 1,
         "service_time": {"type": "deterministic", "value": 0.4},
         "failure_model": "None",
-        "hooks": {"on_exit": "adaptive_route(ctx, 6)"}
+        "hooks": {
+          "on_exit": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_exit_server_router",
+            "args": []
+          }
+        }
       },
       "input_ports": [{"id": "flow_in", "name": "Flow In", "direction": "input", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],
       "output_ports": [{"id": "flow_out", "name": "Flow Out", "direction": "output", "kind": "flow", "data_type": "entity", "cardinality": "many", "required": false}],

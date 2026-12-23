@@ -1,0 +1,376 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "v22b_kitting_sorting_rework_cell",
+    "name": "Kitting, QC Diverter & Depalletizing Cell (V2.2b: Combiner, Separator & Diverter)",
+    "author": "Hermes Manufacturing Lab",
+    "description": "End-to-end automated kitting and depalletizing workcell demonstrating multi-port Combiner (:pack with BOM & attribute merge), zero-delay QC Diverter (:attribute_rules with overflow bypass), and reversible Separator (:unpack) preserving original child attributes, plus SimPlot 7-state Bottleneck KPIs.",
+    "cad_zones": [
+      {
+        "label": "01 KITTING & PACKING",
+        "rect": [-2.0, -3.0, 14.0, 11.0]
+      },
+      {
+        "label": "02 QC INSPECTION & DIVERTER",
+        "rect": [12.0, -3.0, 13.0, 11.0]
+      },
+      {
+        "label": "03 DEPALLETIZING & DISCHARGE",
+        "rect": [25.0, -3.0, 16.0, 11.0]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-5.0, -5.0, 0.0, 45.0, 12.0, 5.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# GUI Call Function Hooks for Kitting, Sorting & Depalletizing Cell (V2.2b)\n\n# Runs when parts enter q_parts: assigns serial SKU & unit weight (kg)\n#   station : this component queue\n#   item    : arriving sub-part handle\n#   sim     : simulation clock & context\nfunction on_entry_q_parts(station, item, sim)\n    seq = inc_global!(:part_seq)\n    set_attr!(item, :part_sku, \"COMP-\" * string(mod1(seq, 4)))\n    set_attr!(item, :weight, 1.5 + 0.25 * mod(seq, 3))\n    return nothing\nend\n\n# Runs when cmb_kitter completes assembling a 4-part pallet kit\n#   station : cmb_kitter combiner handle\n#   item    : packed pallet carrier handle\n#   sim     : simulation clock & context\nfunction on_batch_ready_cmb_kitter(station, item, sim)\n    n_kits = increment_counter!(:kits_packed)\n    if mod(n_kits, 10) == 1\n        log_event!(\"[KIT_READY] Kit #$(n_kits) packed (staging comp=$(staging_count(:comp_in_1))) at t=$(round(sim.time; digits=1))s\")\n    end\n    return nothing\nend\n\n# Runs when srv_inspect finishes inspecting a packed pallet: flags every 4th kit as defect=true\n#   station : srv_inspect station handle\n#   item    : loaded pallet handle\n#   sim     : simulation clock & context\nfunction on_service_complete_srv_inspect(station, item, sim)\n    insp_n = increment_counter!(:kits_inspected)\n    is_def = (mod(insp_n, 4) == 0)\n    set_attr!(item, :defect, is_def)\n    return nothing\nend\n\n# Runs right before div_qc selects a branch: records live diverter route counters\n#   station : div_qc diverter handle\n#   item    : pallet being sorted\n#   sim     : simulation clock & context\nfunction on_route_div_qc(station, item, sim)\n    increment_counter!(:diverter_decisions)\n    cnts = diverter_counts(station)\n    set_gauge!(:qc_total_branches, sum(values(cnts)))\n    return nothing\nend\n\n# Runs per component released out of sep_depallet: verifies original SKU survived pack->unpack\n#   station : sep_depallet separator handle\n#   item    : unpacked original child handle\n#   sim     : simulation clock & context\nfunction on_member_released_sep_depallet(station, item, sim)\n    sku = attr(item, :part_sku, \"\")\n    if !isempty(sku)\n        increment_counter!(:verified_unpacked_skus)\n    end\n    set_gauge!(:sep_pending_out, pending_unpacked(station))\n    return nothing\nend\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_pallets",
+      "name": "Empty Pallets In",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 60.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 4.2},
+        "entity_type": "pallet",
+        "visual_shape": "pallet",
+        "batch_size": 1,
+        "max_entities": 0,
+        "default_attributes": {"weight": 10.0}
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "rate_per_sec", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Spawn Rate"}]
+    },
+    {
+      "id": "src_parts",
+      "name": "Components In",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.5, 4.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 210.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 0.9},
+        "entity_type": "subpart",
+        "visual_shape": "box",
+        "batch_size": 1,
+        "max_entities": 0
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "rate_per_sec", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Spawn Rate"}]
+    },
+    {
+      "id": "q_pallets",
+      "name": "Pallet Buffer",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [4.2, 1.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.4, 0.8]},
+      "editor": {"graph_position": [220.0, 60.0], "color": "#3498db"},
+      "properties": {"capacity": 40, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_parts",
+      "name": "Component Staging",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [4.2, 4.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.4, 0.8]},
+      "editor": {"graph_position": [220.0, 210.0], "color": "#3498db"},
+      "properties": {
+        "capacity": 80,
+        "discipline": "FIFO",
+        "hooks": {
+          "on_entry": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_entry_q_parts",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "cmb_kitter",
+      "name": "Palletizer Kitter",
+      "kind": "combiner",
+      "level_id": "level_ground",
+      "transform": {"position": [8.4, 3.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.4, 2.2, 2.0]},
+      "editor": {"graph_position": [420.0, 130.0], "color": "#0d9488"},
+      "properties": {
+        "combiner_mode": "pack",
+        "servers": 1,
+        "service_time": {"type": "triangular", "min": 2.0, "mode": 2.8, "max": 3.6},
+        "bom": [{"port_id": "comp_in_1", "qty": 4, "buffer_capacity": 16}],
+        "output_entity_type": "loaded_pallet",
+        "attribute_merge_rules": [{"attr": "weight", "op": "sum"}],
+        "hooks": {
+          "on_batch_ready": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_batch_ready_cmb_kitter",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [
+        {"id": "carrier_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Carrier In"},
+        {"id": "comp_in_1", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Component 1 In"}
+      ],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Assembled Out"}],
+      "metric_ports": [{"id": "combined_count", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Combined Count"}]
+    },
+    {
+      "id": "srv_inspect",
+      "name": "Vision QC Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [13.5, 3.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 1.8]},
+      "editor": {"graph_position": [630.0, 130.0], "color": "#2ecc71"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.8},
+        "hooks": {
+          "on_service_complete": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_service_complete_srv_inspect",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"}]
+    },
+    {
+      "id": "div_qc",
+      "name": "QC Branch Diverter",
+      "kind": "diverter",
+      "level_id": "level_ground",
+      "transform": {"position": [18.5, 3.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 2.2, 1.4]},
+      "editor": {"graph_position": [830.0, 130.0], "color": "#d97706"},
+      "properties": {
+        "routing_strategy": "attribute_rules",
+        "switch_time_sec": 0.0,
+        "blocked_behavior": "overflow_port",
+        "overflow_port_id": "out_3",
+        "attribute_rules": [
+          {"attr": "defect", "op": "==", "value": true, "target_port": "out_2"}
+        ],
+        "default_port": "out_1",
+        "hooks": {
+          "on_route": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_route_div_qc",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [
+        {"id": "out_1", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Pass Out"},
+        {"id": "out_2", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Rework Out"},
+        {"id": "out_3", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Overflow Loop"}
+      ],
+      "metric_ports": [{"id": "total_routed", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Total Routed"}]
+    },
+    {
+      "id": "sep_depallet",
+      "name": "Depalletizer Unpacker",
+      "kind": "separator",
+      "level_id": "level_ground",
+      "transform": {"position": [24.0, 4.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.4, 2.2, 2.0]},
+      "editor": {"graph_position": [1040.0, 60.0], "color": "#0284c7"},
+      "properties": {
+        "separator_mode": "unpack",
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.5},
+        "unpack_qty": 0,
+        "destroy_empty_carrier": false,
+        "release_order": "members_first",
+        "release_interval_sec": 0.0,
+        "hooks": {
+          "on_member_released": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_member_released_sep_depallet",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Packed In"}],
+      "output_ports": [
+        {"id": "parent_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Empty Pallet Out"},
+        {"id": "member_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Unpacked Parts Out"}
+      ],
+      "metric_ports": [{"id": "members_released", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Members Released"}]
+    },
+    {
+      "id": "conv_outfeed",
+      "name": "Finished Goods Conveyor",
+      "kind": "conveyor",
+      "level_id": "level_ground",
+      "transform": {"position": [29.5, 3.0, 0.7], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [6.0, 1.0, 0.4]},
+      "editor": {"graph_position": [1260.0, 130.0], "color": "#2a9d8f"},
+      "properties": {"length": 6.0, "speed": 2.0, "capacity": 12, "conveyor_mode": "accumulating", "accumulation_pitch": 0.45},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_rework",
+      "name": "Rework Bench",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [24.0, 1.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 1.8, 1.6]},
+      "editor": {"graph_position": [1040.0, 230.0], "color": "#2ecc71"},
+      "properties": {"servers": 1, "service_time": {"type": "constant", "value": 12.0}},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_empty_pallets",
+      "name": "Empty Pallet Return",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [37.5, 5.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1460.0, 40.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_finished_parts",
+      "name": "Finished Parts Shipping",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [37.5, 3.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1460.0, 130.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_rework",
+      "name": "Rework Exit",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [31.0, 0.6, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1260.0, 230.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_overflow",
+      "name": "QC Overflow Recirc",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [24.0, -1.6, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1040.0, 340.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "chart_cell_kpis",
+      "name": "Cell Bottleneck & Flow Chart",
+      "kind": "chart_station",
+      "level_id": "level_ground",
+      "transform": {"position": [18.5, 6.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 1.8, 2.2]},
+      "editor": {"graph_position": [630.0, 330.0], "color": "#8e44ad"},
+      "properties": {
+        "subplots": [
+          {
+            "id": "sp_cell_states",
+            "port_id": "P1",
+            "title": "Kitting Cell 7-State & Bottleneck Breakdown",
+            "type": "stacked_bar",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 0, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "cmb_kitter", "metric": "working_pct", "label": "Kitter Working %", "color": "#3fb950"},
+              {"element_id": "cmb_kitter", "metric": "starved_pct", "label": "Kitter Starved %", "color": "#6e7681"},
+              {"element_id": "srv_inspect", "metric": "working_pct", "label": "QC Working %", "color": "#3fb950"},
+              {"element_id": "sep_depallet", "metric": "working_pct", "label": "Depallet Working %", "color": "#3fb950"}
+            ]
+          }
+        ]
+      },
+      "input_ports": [{"id": "P1", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Signal In"}],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "src_pallets", "source_port": "flow_out", "target_element": "q_pallets", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c2", "source_element": "src_parts", "source_port": "flow_out", "target_element": "q_parts", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c3", "source_element": "q_pallets", "source_port": "flow_out", "target_element": "cmb_kitter", "target_port": "carrier_in", "link_type": "flow", "enabled": true},
+    {"id": "c4", "source_element": "q_parts", "source_port": "flow_out", "target_element": "cmb_kitter", "target_port": "comp_in_1", "link_type": "flow", "enabled": true},
+    {"id": "c5", "source_element": "cmb_kitter", "source_port": "flow_out", "target_element": "srv_inspect", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c6", "source_element": "srv_inspect", "source_port": "flow_out", "target_element": "div_qc", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c7", "source_element": "div_qc", "source_port": "out_1", "target_element": "sep_depallet", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c8", "source_element": "div_qc", "source_port": "out_2", "target_element": "srv_rework", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c9", "source_element": "div_qc", "source_port": "out_3", "target_element": "snk_overflow", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c10", "source_element": "sep_depallet", "source_port": "parent_out", "target_element": "snk_empty_pallets", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c11", "source_element": "sep_depallet", "source_port": "member_out", "target_element": "conv_outfeed", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c12", "source_element": "conv_outfeed", "source_port": "flow_out", "target_element": "snk_finished_parts", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c13", "source_element": "srv_rework", "source_port": "flow_out", "target_element": "snk_rework", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

@@ -1,6 +1,6 @@
 # Core Primitives (`:core`)
 
-<span class="hermes-badge hermes-badge--mature">Core · Foundation</span> **116 helpers**
+<span class="hermes-badge hermes-badge--mature">Core · Foundation</span> **118 helpers**
 
 Entity handles, ports, containment, dynamic attributes, clocks, RNG/CRN streams, globals, `SimTable` queries, telemetry counters, shared resources, and shift schedules.
 
@@ -1434,6 +1434,34 @@ next_shift_change([ctx,] name, [t=sim_time()]) -> Float64
 
 ```julia
 t_nxt = next_shift_change(:day_shift)
+```
+
+### `shift_capacity_scale`
+
+Effective shift capacity multiplier at time t.
+
+```julia
+shift_capacity_scale([ctx,] name, [t=sim_time()]) -> Float64
+```
+
+**Example:**
+
+```julia
+sc = shift_capacity_scale(:day_shift)
+```
+
+### `shift_label`
+
+Active shift window label at time t.
+
+```julia
+shift_label([ctx,] name, [t=sim_time()]) -> String
+```
+
+**Example:**
+
+```julia
+lbl = shift_label(:day_shift)
 ```
 
 ## Tables

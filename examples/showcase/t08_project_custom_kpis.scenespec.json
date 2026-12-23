@@ -1,0 +1,185 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t08_project_custom_kpis",
+    "name": "Tutorial 8: Project Folders, Julia Hooks & Custom SLA KPIs",
+    "author": "HERMES Scripting Lab",
+    "description": "Multi-module Project Folder model separating SLA metric helpers (kpis.jl) from Priority Queue and Fulfillment Completion hooks (hooks.jl), exposing custom counters, tallies, and gauges inside Run Replications & CIs and Select KPIs.",
+    "cad_zones": [
+      {
+        "label": "01 VIP TRIAGE & PRIORITY QUEUE",
+        "rect": [-12.0, -5.0, 12.0, 10.0]
+      },
+      {
+        "label": "02 FULFILLMENT & SLA AUDIT",
+        "rect": [0.0, -5.0, 14.0, 10.0]
+      }
+    ],
+    "replication_kpis": {
+      "__default_all__": true,
+      "throughput_per_hr": true,
+      "total_departures": true,
+      "mean_wip": true,
+      "mean_sojourn_s": true,
+      "mean_wait_s": true,
+      "counter.sla_met": true,
+      "counter.sla_missed": true,
+      "tally.order_cycle_time": true,
+      "tally.vip_cycle_time": true,
+      "gauge.live_wip": true
+    }
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 120.0,
+    "max_duration": 1800.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Fulfillment Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-14.0, -9.0, 0.0, 18.0, 9.0, 5.0]
+  },
+  "scripts": [
+    {
+      "id": "kpis",
+      "name": "kpis.jl",
+      "rel_path": "scripts/kpis.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# Shared SLA Telemetry Helpers (scripts/kpis.jl)\n# Separates KPI calculation from lifecycle hooks so modules stay clean and reusable.\n\nfunction evaluate_order_sla!(station, item, sim; sla_limit::Float64=8.0)\n    t_in = attr(item, :order_start_t, sim.time)\n    cycle_t = max(0.0, sim.time - t_in)\n    record_tally!(:order_cycle_time, cycle_t)\n    if cycle_t <= sla_limit\n        increment_counter!(:sla_met)\n    else\n        increment_counter!(:sla_missed)\n    end\n    if attr(item, :vip, false)\n        record_tally!(:vip_cycle_time, cycle_t)\n    end\n    set_gauge!(:live_wip, Float64(queue_length(:q_orders) + in_service(station)))\n    return cycle_t\nend\n"
+    },
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "rel_path": "scripts/hooks.jl",
+      "order": 2,
+      "enabled": true,
+      "code": "# Lifecycle Hooks for SLA Tracking Cell (scripts/hooks.jl)\n\n# Runs when an order enters 'q_orders': stamps arrival time and assigns VIP priority (25%).\n#   station : q_orders buffer handle\n#   item    : arriving order item handle\n#   sim     : simulation clock & context\nfunction on_entry_q_orders(station, item, sim)\n    set_attr!(item, :order_start_t, sim.time)\n    if rand_uniform() < 0.25\n        set_attr!(item, :vip, true)\n        set_priority!(item, 2)\n    else\n        set_attr!(item, :vip, false)\n        set_priority!(item, 1)\n    end\n    return nothing\nend\n\n# Runs when 'srv_fulfill' finishes processing: evaluates 8.0 s SLA & logs periodic milestones.\n#   station : srv_fulfill server handle\n#   item    : completed order handle\n#   sim     : simulation clock & context\nfunction on_complete_srv_fulfill(station, item, sim)\n    cycle_t = evaluate_order_sla!(station, item, sim; sla_limit=8.0)\n    done = increment_counter!(:orders_audited)\n    if mod(done, 100) == 0\n        log_event!(\"[SLA_AUDIT] #$(done) cycle=$(round(cycle_t; digits=2))s vip=$(attr(item, :vip, false)) at t=$(round(sim.time; digits=1))s\")\n    end\n    return nothing\nend\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_orders",
+      "name": "Order Infeed (Exp 2.5s)",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [-9.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 160.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "exponential", "mean": 2.5},
+        "entity_type": "order",
+        "batch_size": 1,
+        "max_entities": 0
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "total_arrivals", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Arrivals"}]
+    },
+    {
+      "id": "q_orders",
+      "name": "Priority Dispatch Queue",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [-3.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.6, 1.8, 0.8]},
+      "editor": {"graph_position": [220.0, 160.0], "color": "#3498db"},
+      "properties": {
+        "capacity": 50,
+        "discipline": "Priority",
+        "hooks": {
+          "on_entry": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_entry_q_orders",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Length"}]
+    },
+    {
+      "id": "srv_fulfill",
+      "name": "Fulfillment Bench",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [3.5, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 2.0, 1.6]},
+      "editor": {"graph_position": [420.0, 160.0], "color": "#2ecc71"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "triangular", "min": 1.4, "mode": 2.0, "max": 2.8},
+        "hooks": {
+          "on_service_complete": {
+            "mode": "function",
+            "enabled": true,
+            "function": "on_complete_srv_fulfill",
+            "args": []
+          }
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Utilization"}]
+    },
+    {
+      "id": "snk_shipped",
+      "name": "Shipped Out",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [10.0, 0.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [620.0, 160.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": [{"id": "total_departures", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Departures"}]
+    },
+    {
+      "id": "chart_sla",
+      "name": "SLA Throughput & Queue Chart",
+      "kind": "chart_station",
+      "level_id": "level_ground",
+      "transform": {"position": [0.0, -6.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 1.8, 1.6]},
+      "editor": {"graph_position": [320.0, 340.0], "color": "#8e44ad"},
+      "properties": {
+        "subplots": [
+          {
+            "id": "sp_sla_wip",
+            "port_id": "P1",
+            "title": "Priority Queue Depth & Utilization",
+            "type": "line",
+            "y_label": "value",
+            "autoscale": true,
+            "grid": {"col": 0, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "q_orders", "metric": "queue_length", "label": "Orders Waiting", "color": "#0284c7"},
+              {"element_id": "srv_fulfill", "metric": "utilization_pct", "label": "Bench Util %", "color": "#16a34a"}
+            ]
+          }
+        ]
+      },
+      "input_ports": [{"id": "P1", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Signal In"}],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "s1", "source_element": "src_orders", "source_port": "flow_out", "target_element": "q_orders", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "s2", "source_element": "q_orders", "source_port": "flow_out", "target_element": "srv_fulfill", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "s3", "source_element": "srv_fulfill", "source_port": "flow_out", "target_element": "snk_shipped", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

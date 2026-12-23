@@ -21,3 +21,10 @@ All documentation under `ABM/docs_portal/docs/` is built with **Zensical** (`zen
 - Any page or section touching `SimFluid` / 3D Fire CFD MUST include an explicit `!!! warning "Experimental Preview"` admonition linking to `verification/index.md`.
 - Do **not** duplicate low-level Julia package docstrings from open-core [`SimCore.jl`](https://github.com/SouKot/SimCore.jl) or [`SimDES.jl`](https://github.com/SouKot/SimDES.jl). Summarize concepts, state Studio workflows, and link outward to the upstream Documenter.jl pages.
 - Never mention private filesystem paths, internal signing keys, or private enterprise modules (e.g., proprietary external solver connectors). `scripts/lint_docs.py` rejects leaks automatically.
+
+## 4. Pedagogy, Plain Language & Screenshot Discipline
+- **Teach the field and the tool together (`DynamicalSystems.jl` standard):** Every concept guide and tutorial follows an **Intuition -> Visual -> Rigor -> Studio Control** progression. Explain the physical phenomenon in everyday language before introducing equations or inspector knobs.
+- **Define jargon on first use:** Briefly explain domain terms such as Little's Law, warm-up bias, operating-time MTBF, active-period bottlenecks, and Student-$t$ confidence intervals when first introduced.
+- **Clean prose:** Use clear, active sentences, colons, or parentheses instead of decorative em-dashes in body prose.
+- **100% Studio-authored faithfulness:** Every tutorial model must be buildable inside HERMES Studio using GUI controls and, when custom logic is needed, the built-in Inspector `Hooks` tab (`Call Function` -> `+ New Function`) and Script Studio IDE. Never rely on hidden hand-edited JSON overrides.
+- **Strategic screenshots:** Tutorials include milestone confirmation screenshots after major build stages; the Studio Guide uses tightly annotated UI screenshots (`hermes_light`, `1860x1020`, legible callouts); concept pages favor clean Mermaid diagrams and analytical plots.

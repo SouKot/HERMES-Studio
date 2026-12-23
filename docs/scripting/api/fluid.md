@@ -5,7 +5,7 @@
 Local gas temperature, smoke extinction & visibility readings, FED tenability, fire burner & vent/fan actuation, detector trips, `ControlNetwork` states, and `hybrid_gate` unlatching.
 
 !!! warning "Experimental Preview (`SimFluid`)"
-    Fire and smoke CFD helpers operate on `Experimental Preview` kernels in `v0.1.0-beta`. Do not use these outputs alone for regulatory life-safety sign-off prior to full NIST FDS parity validation.
+    Fire and smoke CFD helpers operate on `Experimental Preview` kernels in `v0.2.0-beta`. Do not use these outputs alone for regulatory life-safety sign-off prior to full NIST FDS parity validation.
 
 *Auto-generated from `HermesScripting.HELPER_CATALOG` (`export_hermes_api_docs.jl`).*
 

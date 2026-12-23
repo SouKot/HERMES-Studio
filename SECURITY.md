@@ -15,9 +15,9 @@ License verification (`license.lic`) and child-binary integrity checks (`hermes.
 Always verify downloaded release archives before extracting or running them:
 
 ```bash
-sha256sum -c HERMES-0.1.0-beta-linux-x86_64-community.tar.gz.sha256
-tar -xzf HERMES-0.1.0-beta-linux-x86_64-community.tar.gz
-cd HERMES-0.1.0-beta-linux-x86_64-community
+sha256sum -c HERMES-0.2.0-beta-linux-x86_64-community.tar.gz.sha256
+tar -xzf HERMES-0.2.0-beta-linux-x86_64-community.tar.gz
+cd HERMES-0.2.0-beta-linux-x86_64-community
 ./hermes --verify-only
 ```
 
@@ -31,7 +31,7 @@ Instead, report privately via **GitHub Security Advisories**:
 [https://github.com/SouKot/HERMES-Studio/security/advisories/new](https://github.com/SouKot/HERMES-Studio/security/advisories/new)
 
 Include:
-- Affected version (e.g., `v0.1.0-beta`) and OS
+- Affected version (e.g., `v0.2.0-beta`) and OS
 - Minimal steps to reproduce or proof of concept
 - Impact assessment
 

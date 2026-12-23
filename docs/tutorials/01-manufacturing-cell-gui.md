@@ -95,6 +95,14 @@ With $\lambda = 1 / 3.0 \approx 0.3333\,\mathrm{part/s}$, Assembly mean service 
     3. Drag the bottom-right **Speed** slider higher to simulate past the `600 s` warmup toward `7200 s`.
     4. Click `Server_Assembly` and watch its **`● Live`** Inspector tab alternate cleanly between busy and repair cycles while `Queue_Assembly` buffers parts upstream (and triggers ZPA accumulation on `Conveyor_Transfer` if `Queue_Assembly` fills).
 
+=== "5. Verify Across 20 Replications (`Run Replications & CIs`)"
+
+    Single random runs fluctuate around the true mean. Measure statistical confidence across seeds:
+
+    1. Open **`Tools -> Run Replications & CIs`**.
+    2. Set **Replications** to `20`, **Warm-up (s)** to `600`, **Horizon (s)** to `7200`, **Base Seed** to `42`, and **Confidence** to `95%`.
+    3. Click **Run Replications**. Check the System KPIs table, 7-state Per-Station table (`Server_Assembly` vs. `Server_CNC`), and **Primary Bottleneck** summary banner.
+
 ---
 
 ## Checkpoint Verification Table

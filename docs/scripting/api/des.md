@@ -1,6 +1,6 @@
 # Discrete Event & Conveyors (`:des`)
 
-<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **103 helpers**
+<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **131 helpers**
 
 Multi-queue intake pulls, queue/server state inspection, failure & pause actuation, dynamic routing, custom DEVS FEL event scheduling, ZPA conveyor kinematics, and carrier–cargo token matching.
 
@@ -970,6 +970,136 @@ world_pos([ctx,] [target=item()]) -> NTuple{3, Float64}
 pos = world_pos()
 ```
 
+## Navigation
+
+### `block_path_edge!`
+
+Dynamically block an aisle edge so vehicles reroute via A*.
+
+```julia
+block_path_edge!([ctx,] net, edge_id) -> Bool
+```
+
+**Example:**
+
+```julia
+block_path_edge!(:net_agv_loop, "e2")
+```
+
+### `block_path_node!`
+
+Dynamically block a waypoint or intersection node.
+
+```julia
+block_path_node!([ctx,] net, node_id) -> Bool
+```
+
+**Example:**
+
+```julia
+block_path_node!(:net_agv_loop, "cp1")
+```
+
+### `path_deadlock_count`
+
+Total cycle deadlocks detected on path_network.
+
+```julia
+path_deadlock_count([ctx,] net) -> Int
+```
+
+**Example:**
+
+```julia
+d = path_deadlock_count(:net_agv_loop)
+```
+
+### `shortest_path_distance`
+
+Unblocked Dijkstra shortest-path distance [m] on path_network.
+
+```julia
+shortest_path_distance([ctx,] net, from_node, to_node) -> Float64
+```
+
+**Example:**
+
+```julia
+d = shortest_path_distance(:net_agv_loop, "n1", "n4")
+```
+
+### `unblock_path_edge!`
+
+Reopen a previously blocked aisle edge.
+
+```julia
+unblock_path_edge!([ctx,] net, edge_id) -> Bool
+```
+
+**Example:**
+
+```julia
+unblock_path_edge!(:net_agv_loop, "e2")
+```
+
+### `unblock_path_node!`
+
+Reopen a previously blocked path node.
+
+```julia
+unblock_path_node!([ctx,] net, node_id) -> Bool
+```
+
+**Example:**
+
+```julia
+unblock_path_node!(:net_agv_loop, "cp1")
+```
+
+## Resources
+
+### `resource_queue_length`
+
+Number of queued waiting requests on resource pool.
+
+```julia
+resource_queue_length([ctx,] pool) -> Int
+```
+
+**Example:**
+
+```julia
+q = resource_queue_length(:pool_drivers)
+```
+
+### `resource_units_in_state`
+
+Count units in pool currently in :idle, :working, :driving_transporter, etc..
+
+```julia
+resource_units_in_state([ctx,] pool, state::Symbol) -> Int
+```
+
+**Example:**
+
+```julia
+n = resource_units_in_state(:pool_drivers, :idle)
+```
+
+### `resource_utilization`
+
+Instantaneous utilization fraction [0, 1] of shared resource pool.
+
+```julia
+resource_utilization([ctx,] pool) -> Float64
+```
+
+**Example:**
+
+```julia
+u = resource_utilization(:pool_drivers)
+```
+
 ## Routing
 
 ### `batch_entities!`
@@ -986,6 +1116,20 @@ batch_entities!([ctx,] count::Int; batch_attr="batch_size")
 batch_entities!(4)
 ```
 
+### `batch_size`
+
+Target batch size or BOM count for combiner station.
+
+```julia
+batch_size([ctx,] [station=self()]) -> Int
+```
+
+**Example:**
+
+```julia
+n = batch_size()
+```
+
 ### `clone_entity!`
 
 Spawn clone of entity to destination.
@@ -998,6 +1142,20 @@ clone_entity!([ctx,] [target=item(),] dest; copy_attrs=true)
 
 ```julia
 clone_entity!(connected_entity(:out_flow, 2))
+```
+
+### `diverter_counts`
+
+Cumulative entity count routed out of each diverter branch port.
+
+```julia
+diverter_counts([ctx,] [station=self()]) -> Dict{String, Int}
+```
+
+**Example:**
+
+```julia
+c = diverter_counts()
 ```
 
 ### `exit_system!`
@@ -1026,6 +1184,20 @@ hold_entity!([ctx,] [target=item(),] duration::Real)
 
 ```julia
 hold_entity!(5.0)
+```
+
+### `pending_unpacked`
+
+Number of unpacked/dismantled items buffered at separator outlet.
+
+```julia
+pending_unpacked([ctx,] [station=self()]) -> Int
+```
+
+**Example:**
+
+```julia
+n = pending_unpacked()
 ```
 
 ### `preempt_server!`
@@ -1110,6 +1282,48 @@ route_to_shortest!([ctx,] candidates=connected_entities(:out_flow))
 
 ```julia
 route_to_shortest!()
+```
+
+### `set_batch_size!`
+
+Dynamically update combiner batch target size.
+
+```julia
+set_batch_size!([ctx,] [station=self(),] n::Int)
+```
+
+**Example:**
+
+```julia
+set_batch_size!(12)
+```
+
+### `staging_count`
+
+Number of staged items waiting on combiner input port.
+
+```julia
+staging_count([ctx,] [station=self(),] port_id=:comp_in_1) -> Int
+```
+
+**Example:**
+
+```julia
+k = staging_count(:comp_in_1)
+```
+
+### `unbatch!`
+
+Unpack all or qty children out of a packed container.
+
+```julia
+unbatch!([ctx,] [batch=item()]; qty=0) -> Vector{EntityHandle}
+```
+
+**Example:**
+
+```julia
+parts = unbatch!(item())
 ```
 
 ### `unbatch_entity!`
@@ -1438,6 +1652,34 @@ shortest_entity([ctx,] candidates) -> EntityHandle
 s = shortest_entity(connected_entities(:out_flow))
 ```
 
+### `station_state`
+
+Current dominant 7-state label (:working, :setup, :blocked, :starved, :failed, :off_shift, :paused, :waiting_resource).
+
+```julia
+station_state([ctx,] [target=self()]) -> Symbol
+```
+
+**Example:**
+
+```julia
+st = station_state()
+```
+
+### `station_state_pct`
+
+Cumulative 7-state residency percentages for station.
+
+```julia
+station_state_pct([ctx,] [target=self()]) -> NamedTuple
+```
+
+**Example:**
+
+```julia
+pcts = station_state_pct()
+```
+
 ### `tail_entity`
 
 Last waiting item at tail of queue.
@@ -1464,4 +1706,162 @@ utilization([ctx,] [target=self()]) -> Float64
 
 ```julia
 u = utilization()
+```
+
+## Storage
+
+### `rack_capacity`
+
+Total slot capacity (bays * levels * depth) of storage rack.
+
+```julia
+rack_capacity([ctx,] [rack=self()]) -> Int
+```
+
+**Example:**
+
+```julia
+cap = rack_capacity(:rack_main)
+```
+
+### `rack_fill_ratio`
+
+Occupied fraction [0, 1] of storage rack.
+
+```julia
+rack_fill_ratio([ctx,] [rack=self()]) -> Float64
+```
+
+**Example:**
+
+```julia
+fr = rack_fill_ratio(:rack_main)
+```
+
+### `rack_find_sku_count`
+
+Count stored items in rack matching SKU string.
+
+```julia
+rack_find_sku_count([ctx,] [rack=self(),] sku) -> Int
+```
+
+**Example:**
+
+```julia
+n = rack_find_sku_count(:rack_main, "A")
+```
+
+### `rack_occupancy`
+
+Current number of pallets/items stored in rack.
+
+```julia
+rack_occupancy([ctx,] [rack=self()]) -> Int
+```
+
+**Example:**
+
+```julia
+n = rack_occupancy(:rack_main)
+```
+
+### `rack_set_preferred_sku!`
+
+Bias next retrieval from rack toward matching SKU.
+
+```julia
+rack_set_preferred_sku!([ctx,] [rack=self(),] sku)
+```
+
+**Example:**
+
+```julia
+rack_set_preferred_sku!(:rack_main, "B")
+```
+
+### `rack_slot_item`
+
+Item handle stored at (bay, level, depth), or INVALID_HANDLE.
+
+```julia
+rack_slot_item([ctx,] [rack=self(),] bay, level, depth=1) -> EntityHandle
+```
+
+**Example:**
+
+```julia
+it = rack_slot_item(:rack_main, 2, 1, 1)
+```
+
+## Transporters
+
+### `transporter_available`
+
+Number of idle parked vehicles in transporter fleet.
+
+```julia
+transporter_available([ctx,] fleet) -> Int
+```
+
+**Example:**
+
+```julia
+n = transporter_available(:agv_fleet)
+```
+
+### `transporter_battery_min`
+
+Lowest vehicle battery percentage across transporter fleet.
+
+```julia
+transporter_battery_min([ctx,] fleet) -> Float64
+```
+
+**Example:**
+
+```julia
+pct = transporter_battery_min(:agv_fleet)
+```
+
+### `transporter_completed_jobs`
+
+Cumulative completed transport deliveries by fleet.
+
+```julia
+transporter_completed_jobs([ctx,] fleet) -> Int
+```
+
+**Example:**
+
+```julia
+cnt = transporter_completed_jobs(:agv_fleet)
+```
+
+### `transporter_queue_length`
+
+Number of pending pickup jobs queued for transporter fleet.
+
+```julia
+transporter_queue_length([ctx,] fleet) -> Int
+```
+
+**Example:**
+
+```julia
+q = transporter_queue_length(:agv_fleet)
+```
+
+### `transporter_utilization`
+
+Fraction [0, 1] of active vehicles in transporter fleet.
+
+```julia
+transporter_utilization([ctx,] fleet) -> Float64
+```
+
+**Example:**
+
+```julia
+u = transporter_utilization(:agv_fleet)
 ```

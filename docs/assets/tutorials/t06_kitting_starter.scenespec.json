@@ -1,0 +1,161 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t06_kitting_starter",
+    "name": "Tutorial 6 Starter: Kitting & Depalletizing (Sources & Sinks)",
+    "author": "Hermes Manufacturing Lab",
+    "description": "Starter skeleton for Tutorial 6 containing empty pallet & part infeeds, staging buffers, QC station, and exit sinks. Add Combiner, Diverter, Separator, and Script Studio hooks.",
+    "cad_zones": [
+      {
+        "label": "01 KITTING & PACKING",
+        "rect": [-2.0, -3.0, 14.0, 11.0]
+      },
+      {
+        "label": "02 QC INSPECTION & DIVERTER",
+        "rect": [12.0, -3.0, 13.0, 11.0]
+      },
+      {
+        "label": "03 DEPALLETIZING & DISCHARGE",
+        "rect": [25.0, -3.0, 16.0, 11.0]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-5.0, -5.0, 0.0, 45.0, 12.0, 5.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# Add Tutorial 6 part SKU tagging, QC defect flagging, and depalletizing verification hooks here.\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_pallets",
+      "name": "Empty Pallets In",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 60.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 4.2},
+        "entity_type": "pallet",
+        "visual_shape": "pallet",
+        "batch_size": 1,
+        "max_entities": 0,
+        "default_attributes": {"weight": 10.0}
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "src_parts",
+      "name": "Components In",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.5, 4.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 210.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 0.9},
+        "entity_type": "subpart",
+        "visual_shape": "box",
+        "batch_size": 1,
+        "max_entities": 0
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_pallets",
+      "name": "Pallet Buffer",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [4.2, 1.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.4, 0.8]},
+      "editor": {"graph_position": [220.0, 60.0], "color": "#3498db"},
+      "properties": {"capacity": 40, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_parts",
+      "name": "Component Staging",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [4.2, 4.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.4, 0.8]},
+      "editor": {"graph_position": [220.0, 210.0], "color": "#3498db"},
+      "properties": {"capacity": 80, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_inspect",
+      "name": "Vision QC Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [13.5, 3.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 1.8]},
+      "editor": {"graph_position": [630.0, 130.0], "color": "#2ecc71"},
+      "properties": {"servers": 1, "service_time": {"type": "constant", "value": 1.8}},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_empty_pallets",
+      "name": "Empty Pallets Out",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [36.0, 1.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1400.0, 40.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_finished_parts",
+      "name": "Finished Components Out",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [36.0, 4.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [1400.0, 210.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "src_pallets", "source_port": "flow_out", "target_element": "q_pallets", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c2", "source_element": "src_parts", "source_port": "flow_out", "target_element": "q_parts", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

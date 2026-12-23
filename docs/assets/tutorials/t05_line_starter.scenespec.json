@@ -1,0 +1,171 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t05_line_starter",
+    "name": "Tutorial 5 Starter: Manufacturing Line (Baseline Flow)",
+    "author": "Hermes Manufacturing Lab",
+    "description": "Baseline physical manufacturing flow (src_infeed -> q_staging -> srv_cnc -> q_wip12 -> srv_assembly -> srv_pack -> snk_ship) before adding Shift Schedule, Generalized Failures, Changeover Matrix, and Script Studio hooks.",
+    "cad_zones": [
+      {
+        "label": "01 SCHEDULING & INFEED",
+        "rect": [-2.0, -3.0, 11.0, 11.0]
+      },
+      {
+        "label": "02 CNC & CHANGEOVER",
+        "rect": [9.0, -3.0, 10.0, 11.0]
+      },
+      {
+        "label": "03 ASSEMBLY BOTTLENECK",
+        "rect": [19.0, -3.0, 11.0, 11.0]
+      },
+      {
+        "label": "04 PACK & ANALYTICS",
+        "rect": [30.0, -3.0, 12.0, 11.0]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Shop Floor",
+        "elevation": 0.0,
+        "default_height": 4.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-5.0, -5.0, 0.0, 45.0, 12.0, 5.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# Add Tutorial 5 SKU tagger and bottleneck monitor functions here via Inspector Hooks -> + New Function.\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_infeed",
+      "name": "Raw Blank Infeed",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [1.0, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 1.5, 1.0]},
+      "editor": {"graph_position": [20.0, 30.0], "color": "#27ae60"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 1.5},
+        "entity_type": "housing_blank",
+        "batch_size": 1,
+        "max_entities": 0,
+        "priority": 1
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_staging",
+      "name": "Lot Staging & SKU Tagger",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [5.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 0.8]},
+      "editor": {"graph_position": [110.0, 30.0], "color": "#3498db"},
+      "properties": {"capacity": 60, "discipline": "FIFO", "routing_rule": "fixed"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_cnc",
+      "name": "CNC Mill",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [13.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.2, 2.2, 1.8]},
+      "editor": {"graph_position": [270.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.0}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_wip12",
+      "name": "Inter-Op WIP Buffer",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [19.0, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.8, 2.0, 0.8]},
+      "editor": {"graph_position": [380.0, 30.0], "color": "#3498db"},
+      "properties": {"capacity": 20, "discipline": "FIFO", "routing_rule": "fixed"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_assembly",
+      "name": "Assembly Cell",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [24.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.2, 2.2, 1.8]},
+      "editor": {"graph_position": [490.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 4.8}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_pack",
+      "name": "Final Pack Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [31.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 2.0, 1.8]},
+      "editor": {"graph_position": [630.0, 30.0], "color": "#e67e22"},
+      "properties": {
+        "servers": 1,
+        "service_time": {"type": "constant", "value": 1.4}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_ship",
+      "name": "Finished Goods Out",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [37.5, 1.5, 0.8], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.8, 1.0]},
+      "editor": {"graph_position": [750.0, 30.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "src_infeed", "source_port": "flow_out", "target_element": "q_staging", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c2", "source_element": "q_staging", "source_port": "flow_out", "target_element": "srv_cnc", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c3", "source_element": "srv_cnc", "source_port": "flow_out", "target_element": "q_wip12", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c4", "source_element": "q_wip12", "source_port": "flow_out", "target_element": "srv_assembly", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c5", "source_element": "srv_assembly", "source_port": "flow_out", "target_element": "srv_pack", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c6", "source_element": "srv_pack", "source_port": "flow_out", "target_element": "snk_ship", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

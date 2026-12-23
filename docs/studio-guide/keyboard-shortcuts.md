@@ -1,17 +1,34 @@
 # Keyboard Shortcuts Reference
 
+Press **`++shift+slash++`** (`?`) anywhere inside HERMES Studio to open the searchable in-app **Keyboard Shortcuts & Quick Help** overlay.
+
 ## 1. File, Selection & Document Management
 
 | Shortcut | Action | Context |
 | :--- | :--- | :--- |
 | ++ctrl+n++ | **New Scene** (with unsaved-changes guard) | Global Studio Shell |
 | ++ctrl+o++ | **Open Scene...** | Global Studio Shell |
-| ++ctrl+s++ | **Save** active `.scenespec` / **Validate & Hot-Swap** in Script Studio | Global / Script Studio |
+| ++ctrl+s++ | **Save** active scene / **Validate & Hot-Swap** in Script Studio | Global / Script Studio |
+| ++ctrl+z++ / ++ctrl+y++ | **Undo / Redo** (drags, wires, Inspector fields, deletions, labels) | Global Studio Shell |
 | ++f2++ | **Rename Selected Element** (updates full-graph IDs safely) | Global Studio Shell |
+| ++ctrl+d++ | **Duplicate Selected Element** | 2D / 3D / Outliner |
 | ++ctrl+g++ | **Group** selected elements into a subsystem | 2D / Flow Selection |
 | ++ctrl+shift+g++ | **Ungroup** selected compound subsystem | 2D / Flow Selection |
+| ++shift+slash++ (`?`) | Open in-app **Keyboard Shortcuts** modal | Global Studio Shell |
 
-## 2. 3D Viewport & Direct Manipulation Gizmos
+## 2. 2D Canvas, Labels & Path Network Editor
+
+| Shortcut / Input | Action | Context |
+| :--- | :--- | :--- |
+| **Middle-drag / Right-drag** | Pan across 2D CAD floorplan | 2D Canvas (`2D` View) |
+| **Mouse Wheel** | Smooth cursor-centered zoom | 2D Canvas (`2D` View) |
+| ++l++ | Cycle **2D Canvas Labels** (`All` -> `Minimal` -> `Focus`) | 2D Canvas (`2D` View) |
+| **`1` – `5`** *(Path Editor active)* | `1` Select, `2` Add Node, `3` Connect `1-Way`, `4` Connect `2-Way`, `5` Chain | 2D Path Editor |
+| **Escape** *(Path Editor active)* | Exit Path Network editing cleanly | 2D Path Editor |
+| **Frame All** *(Overlay Toolbar)* | Fit all elements and CAD zones in viewport | 2D / 3D View |
+| **▶ Run / Step / Speed Slider** | Start/stop compiled execution, single-step simulation, or scale playback speed | Global Playback Bar |
+
+## 3. 3D Viewport & Direct Manipulation Gizmos
 
 | Shortcut / Input | Action | Context |
 | :--- | :--- | :--- |
@@ -21,12 +38,3 @@
 | ++g++ | Toggle 3D manipulation gizmo **visibility** | 3D Viewport (`3D` View) |
 | ++f++ | **Focus camera** cleanly on the active selected element | 3D Viewport (`3D` View) |
 | ++escape++ | Cancel active gizmo drag or exit selection mode | 3D Viewport (`3D` View) |
-
-## 3. 2D Canvas & Playback
-
-| Input / Control | Action |
-| :--- | :--- |
-| **Middle-drag / Right-drag** | Pan across 2D CAD floorplan |
-| **Mouse Wheel** | Smooth cursor-centered zoom |
-| **Frame All** *(Overlay Toolbar)* | Fit all elements and zones in viewport |
-| **▶ Run / Step / Speed Slider** | Start/stop compiled execution, single-step simulation, or scale playback speed |

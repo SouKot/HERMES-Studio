@@ -43,11 +43,16 @@ You can also inspect active edition status, enabled domains, and expiry inside t
 
 ## 3. Windows SmartScreen & Antivirus False Positives
 
-Early `v0.1.0-beta` downloads are unsigned until production Authenticode certificates are enabled in `v0.2.0`:
-
-1. Always verify your `.zip` download against the `.sha256` file from GitHub Releases (`Get-FileHash ... -Algorithm SHA256`).
-2. If Windows SmartScreen warns *"Windows protected your PC"*, click **More info** -> **Run anyway**.
+1. Always verify your download against the `.sha256` file from GitHub Releases (`Get-FileHash ... -Algorithm SHA256`).
+2. If Windows SmartScreen warns *"Windows protected your PC"* on an unsigned community preview build, click **More info** -> **Run anyway**.
 3. If an endpoint antivirus quarantines `hermes.exe` or `hermes-engine.exe` locally after extraction, inspect the quarantined file's SHA-256 hash against the Release manifest and add a local folder exclusion if clean.
+
+## 4. Common Diagnostics & Authoring Pitfalls (`v0.2.0`)
+
+- **Disconnected Conveyor / Station Warnings:** HERMES validates open conveyor outlets and stations continuously. An open downstream warning means the conveyor outlet is disconnected and will block items rather than silently dropping them. Connect the output port or click the row in the **Diagnostics** bar to jump straight to the element.
+- **Hooks Not Firing:** Ensure **`Call Function`** has **`Enable`** checked and matches an existing function name in `scripts/hooks.jl` (or click **`Dry-Run`** inside the **Hooks** tab to test execution immediately). Use `println` or `log_event!` and check **Live Vars & Logs** to inspect runtime output.
+- **AST Safe Mode Blocking a Function:** Shared `.scenespec.json` and `.hermes` bundles forbid OS shell/file/eval calls (`run`, `open`, `eval`, `ccall`). Rewrite using built-in `HermesAPI` helpers, or inspect `Scripting -> Sandbox Rules`.
+- **Upgrading Legacy `.scenespec.json` Files to Project Folders:** Open the scene and click **File -> Save Project Folder...** or **File -> Export Portable Bundle (`.hermes`)...** so scripts live cleanly under `scripts/`.
 
 ## 4. Where Logs, Preferences & Exports Are Saved
 

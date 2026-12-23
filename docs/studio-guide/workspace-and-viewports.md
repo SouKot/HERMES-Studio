@@ -10,10 +10,21 @@ Use **2D** for rapid plant layout, walkable concourse drawing, and wiring compon
 - **Overlay Toolbar (2D Mode):**
   - **Group (`++ctrl+g++`) / Ungroup (`++ctrl+shift+g++`):** Bundle selected elements into a reusable subsystem or unpack them.
   - **Template:** Package selected elements into a reusable catalog template stored inside the scene.
-  - **CAD Zone:** Draw structural zones on the 2D floorplan for visual organization.
+  - **CAD Zone:** Draw, move, resize, rename, and manage visual 2D layout zones on the floorplan. Double-click or use the **CAD Zones** panel to add or clean up department boundaries.
+  - **Interactive 2D Canvas Labels (`Labels` / `++l++` & `Aa`):** Click **`Labels (L)`** (or press **`++l++`**) to cycle canvas label density across **`All`** (full titles), **`Minimal`** (compact element tags), and **`Focus`** (hover and selected labels only). Drag any label handle directly on the canvas to reposition it, or open the **`Aa`** popover to choose MSDF font family (**`Sans`**, **`Mono`**, **`Serif`**), font size, and **`Theme Default (Auto)`** or named custom colors.
   - **Edit Polygon:** Inspect and edit vertex coordinates of a selected `walkable_room` polygon directly on the floorplan.
-  - **Auto-Layout & Wire Styles:** Arrange schematic nodes horizontally and switch wire shapes between curved and orthogonal routing.
+  - **5-Mode Path Network Editor:** When a `path_network` is active, use the top toolbar (`1` Select, `2` Add Node, `3` Connect `1-Way`, `4` Connect `2-Way`, `5` Chain Nodes) to snap nodes onto entity access faces, block or unblock nodes live, and verify connectivity.
+  - **Auto-Layout & Wire Styles:** Arrange schematic nodes horizontally, inspect proactive port-compatibility highlights while dragging wires, and switch wire shapes between curved and orthogonal routing.
   - **Floor Filter (`All Floors` / Floor `N`):** Isolate geometry on a single elevation when authoring multi-story terminals or buildings.
+- **Full Undo / Redo (`++ctrl+z++` / `++ctrl+y++`):** Drag moves, connections, port edits, label positions, and Inspector changes support single-step undo and redo.
+
+![Interactive 2D Labels & CAD Zones](../assets/studio-guide/08_labels_and_cad_zones_2d.png)
+
+*Annotated 2D layout showing `Labels (L)` + `Aa` typography controls, draggable MSDF canvas labels, CAD layout zones, and the Geometry label-style overrides.*
+
+![5-Mode Path Network Editor & Connectivity Matrix](../assets/studio-guide/10_path_editor_docking_matrix.png)
+
+*Active Path Edit mode displaying the floating `1–5` guidepath toolbar, access-face dock handles (`agv_q_dock`, `agv_rack_dock`), and Inspector **Connectivity Matrix**.*
 
 ## 2. The 3D Interactive Viewport (`3D` View)
 

@@ -1,0 +1,459 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "v22c_warehouse_agv_forklift_operators",
+    "name": "Warehouse AGV, Manual Forklift & Shared Operators (V2.2c)",
+    "author": "Hermes Material Handling Lab",
+    "description": "End-to-end automated pallet warehouse demonstrating three disconnected path networks (AGV loop with charger spur & Control Area, Forklift aisle, Maintenance walkway), autonomous battery-managed AGVs, a manual forklift seizing licensed drivers from a shared Resource Pool, a 4x3x1 3D Storage Rack with ABC SKU zones & min dwell, and GUI Call Function hooks.",
+    "cad_zones": [
+      {
+        "label": "01 RECEIVING & AGV LOOP",
+        "rect": [-2.0, -3.5, 13.0, 12.5]
+      },
+      {
+        "label": "02 3D PALLET RACK (4x3x1)",
+        "rect": [11.0, -3.5, 8.5, 12.5]
+      },
+      {
+        "label": "03 FORKLIFT AISLE & SHIPPING",
+        "rect": [19.5, -3.5, 15.5, 12.5]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Warehouse Floor",
+        "elevation": 0.0,
+        "default_height": 6.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-4.0, -5.0, 0.0, 38.0, 11.0, 7.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# GUI Call Function Hooks for Warehouse AGV, Forklift & Shared Operators (V2.2c)\n\n# Runs on pallet arrival at q_receiving: alternates SKU_A / SKU_B for rack ABC zoning\n#   station : q_receiving buffer handle\n#   item    : arriving pallet handle\n#   sim     : simulation clock & context\nfunction on_entry_q_receiving(station, item, sim)\n    seq = inc_global!(:pallet_seq)\n    sku = isodd(seq) ? \"SKU_A\" : \"SKU_B\"\n    set_attr!(item, :sku, sku)\n    set_attr!(item, :visual_shape, \"pallet\")\n    if sku == \"SKU_A\"\n        set_color!(item, 0.85, 0.66, 0.35)\n    else\n        set_color!(item, 0.25, 0.68, 0.92)\n    end\n    return nothing\nend\n\n# Runs when srv_shipping finishes QC inspection: logs live rack fill, fleet jobs & operator util\n#   station : srv_shipping station handle\n#   item    : outgoing pallet handle\n#   sim     : simulation clock & context\nfunction on_ship_complete_srv_shipping(station, item, sim)\n    n_done = increment_counter!(:pallets_shipped)\n    set_gauge!(:rack_fill_pct, round(rack_fill_ratio(:rack_main) * 100.0; digits=1))\n    set_gauge!(:agv_jobs_done, transporter_completed_jobs(:agv_fleet))\n    set_gauge!(:forklift_jobs_done, transporter_completed_jobs(:forklift_fleet))\n    set_gauge!(:driver_pool_util_pct, round(resource_utilization(:pool_drivers) * 100.0; digits=1))\n    if mod(n_done, 5) == 1\n        log_event!(\"[SHIP] Pallet #$(n_done) ($(attr(item, :sku, \"?\"))) shipped at t=$(round(sim.time; digits=1))s\")\n    end\n    return nothing\nend\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_inbound",
+      "name": "Receiving Dock",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.0, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 180.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 6.5},
+        "default_attributes": {"entity_type": "pallet", "visual_shape": "pallet"}
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "total_arrivals", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Arrivals"}]
+    },
+    {
+      "id": "q_receiving",
+      "name": "Inbound Staging",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [3.2, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 2.0, 1.0]},
+      "editor": {"graph_position": [170.0, 180.0], "color": "#3498db"},
+      "properties": {
+        "capacity": 30,
+        "discipline": "FIFO",
+        "hooks": {
+          "on_entry": {"mode": "function", "function": "on_entry_q_receiving", "args": []}
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "queue_length", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Length"}]
+    },
+    {
+      "id": "rack_main",
+      "name": "High-Bay Rack",
+      "kind": "storage_rack",
+      "level_id": "level_ground",
+      "transform": {"position": [12.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [4.8, 1.2, 4.2]},
+      "editor": {"graph_position": [440.0, 180.0], "color": "#2563eb"},
+      "properties": {
+        "bays": 4,
+        "levels": 3,
+        "depth": 1,
+        "bay_width_m": 1.2,
+        "level_height_m": 1.4,
+        "slot_depth_m": 1.2,
+        "double_sided": false,
+        "depth_mode": "single_deep",
+        "putaway_policy": "by_sku_zone",
+        "retrieval_policy": "fifo",
+        "sku_attr": "sku",
+        "expiry_attr": "expiry",
+        "sku_zone_map": {"SKU_A": [1, 2], "SKU_B": [3, 4]},
+        "min_dwell_sec": 6.0,
+        "base_lift_time_sec": 0.6,
+        "lift_time_per_level_sec": 0.4,
+        "reach_time_per_depth_sec": 0.0,
+        "putaway_resource_pool": "",
+        "retrieve_resource_pool": "",
+        "infeed_side": "west",
+        "heatmap_mode": "off"
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Putaway In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Retrieve Out"}],
+      "metric_ports": [
+        {"id": "occupancy", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Occupancy"},
+        {"id": "occupancy_pct", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Fill %"}
+      ]
+    },
+    {
+      "id": "srv_shipping",
+      "name": "Shipping QC Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [24.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 2.0, 1.4]},
+      "editor": {"graph_position": [760.0, 180.0], "color": "#2ecc71"},
+      "properties": {
+        "capacity": 1,
+        "service_time": {"type": "constant", "value": 3.5},
+        "failure_model": "Generalized",
+        "failure_profiles": [
+          {
+            "mode": "scanner_jam",
+            "clock": "operating_time",
+            "ttf_dist": {"type": "constant", "value": 45.0},
+            "ttr_dist": {"type": "constant", "value": 8.0},
+            "interrupt_policy": "preempt_resume"
+          }
+        ],
+        "resource_requirements": [
+          {"phase": "process", "pool_id": "pool_drivers", "qty": 1, "required_skill": "inspect", "priority": 1, "preempt": false},
+          {"phase": "repair", "pool_id": "pool_techs", "qty": 1, "required_skill": "maint", "priority": 10, "preempt": true}
+        ],
+        "hooks": {
+          "on_service_complete": {"mode": "function", "function": "on_ship_complete_srv_shipping", "args": []}
+        }
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": [{"id": "utilization_pct", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Util %"}]
+    },
+    {
+      "id": "snk_dispatch",
+      "name": "Outbound Trailers",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [30.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [940.0, 180.0], "color": "#e74c3c"},
+      "properties": {
+        "record_sojourn": true
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": [{"id": "total_departures", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Departures"}]
+    },
+    {
+      "id": "net_agv_loop",
+      "name": "AGV One-Way Loop",
+      "kind": "path_network",
+      "level_id": "level_ground",
+      "transform": {"position": [7.5, 5.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.2, 0.2]},
+      "editor": {"graph_position": [280.0, 40.0], "color": "#0ea5e9"},
+      "properties": {
+        "default_speed_mps": 2.1,
+        "deadlock_policy": "alert_only",
+        "color": "#0ea5e9",
+        "nodes": [
+          {"id": "agv_home", "pos": [6.5, 6.2, 0.0], "role": "home_park", "station_id": "", "dock_role": "both", "dock_face": "auto", "follow_entity": false, "control_area_id": ""},
+          {"id": "agv_q_dock", "pos": [5.2, 2.7, 0.0], "role": "dock", "station_id": "q_receiving", "dock_role": "pickup_outfeed", "dock_face": "right", "local_offset": [0.8, -0.3, 0.0], "approach_yaw_deg": 180.0, "follow_entity": true, "control_area_id": ""},
+          {"id": "agv_rack_dock", "pos": [13.5, 4.0, 0.0], "role": "dock", "station_id": "rack_main", "dock_role": "dropoff_infeed", "dock_face": "front", "local_offset": [-1.4, 1.4, 0.0], "approach_yaw_deg": -90.0, "follow_entity": true, "control_area_id": "ca_agv_aisle"},
+          {"id": "agv_charge", "pos": [9.4, 6.5, 0.0], "role": "charge_station", "station_id": "", "dock_role": "both", "dock_face": "auto", "follow_entity": false, "control_area_id": ""}
+        ],
+        "edges": [
+          {"id": "e_agv_home_q", "from": "agv_home", "to": "agv_q_dock", "bidirectional": false, "speed_limit_mps": 0.0, "control_area_id": ""},
+          {"id": "e_agv_aisle", "from": "agv_q_dock", "to": "agv_rack_dock", "bidirectional": false, "speed_limit_mps": 0.0, "control_area_id": "ca_agv_aisle"},
+          {"id": "e_agv_return", "from": "agv_rack_dock", "to": "agv_home", "bidirectional": false, "speed_limit_mps": 0.0, "control_area_id": ""},
+          {"id": "e_agv_chg_spur", "from": "agv_rack_dock", "to": "agv_charge", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""},
+          {"id": "e_agv_chg_ret", "from": "agv_charge", "to": "agv_home", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""}
+        ],
+        "control_areas": [
+          {"id": "ca_agv_aisle", "max_occupants": 1}
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "deadlock_count", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Deadlocks"}]
+    },
+    {
+      "id": "net_forklift_aisle",
+      "name": "Forklift Aisle Network",
+      "kind": "path_network",
+      "level_id": "level_ground",
+      "transform": {"position": [20.5, -2.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.2, 0.2]},
+      "editor": {"graph_position": [600.0, 40.0], "color": "#f59e0b"},
+      "properties": {
+        "default_speed_mps": 2.4,
+        "deadlock_policy": "alert_only",
+        "color": "#f59e0b",
+        "nodes": [
+          {"id": "fl_home", "pos": [20.5, -1.5, 0.0], "role": "home_park", "station_id": "", "dock_role": "both", "dock_face": "auto", "follow_entity": false, "control_area_id": ""},
+          {"id": "fl_rack_dock", "pos": [16.3, 4.0, 0.0], "role": "dock", "station_id": "rack_main", "dock_role": "pickup_outfeed", "dock_face": "front", "local_offset": [1.4, 1.4, 0.0], "approach_yaw_deg": -90.0, "follow_entity": true, "control_area_id": ""},
+          {"id": "fl_ship_dock", "pos": [24.2, 2.7, 0.0], "role": "dock", "station_id": "srv_shipping", "dock_role": "dropoff_infeed", "dock_face": "left", "local_offset": [-1.5, -0.3, 0.0], "approach_yaw_deg": 0.0, "follow_entity": true, "control_area_id": ""}
+        ],
+        "edges": [
+          {"id": "e_fl_1", "from": "fl_home", "to": "fl_rack_dock", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""},
+          {"id": "e_fl_2", "from": "fl_rack_dock", "to": "fl_ship_dock", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""},
+          {"id": "e_fl_3", "from": "fl_ship_dock", "to": "fl_home", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""}
+        ],
+        "control_areas": []
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "blocked_edges", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Blocked"}]
+    },
+    {
+      "id": "net_walkway",
+      "name": "Tech Maintenance Walkway",
+      "kind": "path_network",
+      "level_id": "level_ground",
+      "transform": {"position": [27.5, -2.5, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.2, 1.2, 0.2]},
+      "editor": {"graph_position": [760.0, 40.0], "color": "#10b981"},
+      "properties": {
+        "default_speed_mps": 1.6,
+        "deadlock_policy": "alert_only",
+        "color": "#10b981",
+        "nodes": [
+          {"id": "wk_home", "pos": [27.5, -1.5, 0.0], "role": "home_park", "station_id": "", "dock_role": "both", "dock_face": "auto", "follow_entity": false, "control_area_id": ""},
+          {"id": "wk_ship", "pos": [25.7, 1.8, 0.0], "role": "dock", "station_id": "srv_shipping", "dock_role": "both", "dock_face": "back", "local_offset": [0.0, -1.2, 0.0], "approach_yaw_deg": 90.0, "follow_entity": true, "control_area_id": ""}
+        ],
+        "edges": [
+          {"id": "e_wk_1", "from": "wk_home", "to": "wk_ship", "bidirectional": true, "speed_limit_mps": 0.0, "control_area_id": ""}
+        ],
+        "control_areas": []
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": []
+    },
+    {
+      "id": "pool_drivers",
+      "name": "Licensed Operators & Drivers",
+      "kind": "resource_pool",
+      "level_id": "level_ground",
+      "transform": {"position": [19.8, -2.8, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 1.4, 1.2]},
+      "editor": {"graph_position": [580.0, 320.0], "color": "#10b981"},
+      "properties": {
+        "capacity": 2,
+        "skills": ["forklift_lic", "inspect"],
+        "selection_rule": "nearest_idle",
+        "preemption_policy": "no_preempt",
+        "home_behavior": "return_home",
+        "shift_schedule_id": "",
+        "path_network_id": "net_forklift_aisle",
+        "home_node_id": "fl_home",
+        "walk_speed_mps": 1.5
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "utilization_pct", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Util %"}]
+    },
+    {
+      "id": "pool_techs",
+      "name": "Maintenance Technicians",
+      "kind": "resource_pool",
+      "level_id": "level_ground",
+      "transform": {"position": [27.0, -2.8, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.0, 1.4, 1.2]},
+      "editor": {"graph_position": [760.0, 320.0], "color": "#10b981"},
+      "properties": {
+        "capacity": 1,
+        "skills": ["maint"],
+        "selection_rule": "nearest_idle",
+        "preemption_policy": "preempt_resume",
+        "home_behavior": "return_home",
+        "shift_schedule_id": "",
+        "path_network_id": "net_walkway",
+        "home_node_id": "wk_home",
+        "walk_speed_mps": 1.7
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "utilization_pct", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Util %"}]
+    },
+    {
+      "id": "agv_fleet",
+      "name": "Inbound AGV Fleet",
+      "kind": "transporter",
+      "level_id": "level_ground",
+      "transform": {"position": [5.5, 6.2, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.0, 0.8]},
+      "editor": {"graph_position": [280.0, 320.0], "color": "#f59e0b"},
+      "properties": {
+        "operation_mode": "automatic",
+        "driver_pool_id": "",
+        "driver_required_skill": "",
+        "driver_stay_grace_sec": 2.0,
+        "vehicle_archetype": "agv",
+        "fleet_size": 2,
+        "capacity": 1,
+        "path_network_id": "net_agv_loop",
+        "home_node_id": "agv_home",
+        "empty_speed_mps": 2.2,
+        "loaded_speed_mps": 1.7,
+        "load_time_sec": 0.9,
+        "unload_time_sec": 0.9,
+        "dispatch_policy": "nearest_idle",
+        "idle_behavior": "stay_at_dropoff",
+        "battery_enabled": true,
+        "battery_capacity_wh": 45.0,
+        "drain_loaded_w": 1800.0,
+        "drain_empty_w": 1200.0,
+        "drain_idle_w": 40.0,
+        "charge_rate_w": 9000.0,
+        "low_battery_pct": 68.0,
+        "resume_battery_pct": 95.0,
+        "opportunity_charge_when_idle": false,
+        "shift_schedule_id": ""
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "completed_jobs", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Jobs"}]
+    },
+    {
+      "id": "forklift_fleet",
+      "name": "Shipping Forklift",
+      "kind": "transporter",
+      "level_id": "level_ground",
+      "transform": {"position": [22.2, -2.8, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.8, 1.1, 2.0]},
+      "editor": {"graph_position": [440.0, 320.0], "color": "#f59e0b"},
+      "properties": {
+        "operation_mode": "manual",
+        "driver_pool_id": "pool_drivers",
+        "driver_required_skill": "forklift_lic",
+        "driver_stay_grace_sec": 2.0,
+        "vehicle_archetype": "forklift",
+        "fleet_size": 1,
+        "capacity": 1,
+        "path_network_id": "net_forklift_aisle",
+        "home_node_id": "fl_home",
+        "empty_speed_mps": 2.5,
+        "loaded_speed_mps": 2.1,
+        "load_time_sec": 0.9,
+        "unload_time_sec": 0.9,
+        "dispatch_policy": "nearest_idle",
+        "idle_behavior": "stay_at_dropoff",
+        "battery_enabled": false,
+        "shift_schedule_id": ""
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [{"id": "completed_jobs", "kind": "metric", "direction": "output", "cardinality": "many", "name": "Jobs"}]
+    },
+    {
+      "id": "chart_warehouse_kpis",
+      "name": "Warehouse Fleet & Rack KPIs",
+      "kind": "chart_station",
+      "level_id": "level_ground",
+      "transform": {"position": [13.5, 7.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [3.0, 1.8, 2.0]},
+      "editor": {"graph_position": [940.0, 320.0], "color": "#8e44ad"},
+      "properties": {
+        "subplots": [
+          {
+            "id": "sp_fleet_res",
+            "port_id": "P1",
+            "title": "Fleet, Operator & Rack Utilization (%)",
+            "type": "stacked_bar",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 0, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "agv_fleet", "metric": "utilization_pct", "label": "AGV Fleet Util %", "color": "#f59e0b"},
+              {"element_id": "forklift_fleet", "metric": "utilization_pct", "label": "Forklift Util %", "color": "#eab308"},
+              {"element_id": "pool_drivers", "metric": "utilization_pct", "label": "Operators Util %", "color": "#10b981"},
+              {"element_id": "pool_techs", "metric": "utilization_pct", "label": "Maint Tech Util %", "color": "#38bdf8"},
+              {"element_id": "rack_main", "metric": "occupancy_pct", "label": "Rack Fill %", "color": "#2563eb"}
+            ]
+          },
+          {
+            "id": "sp_ship_states",
+            "port_id": "P2",
+            "title": "Shipping QC 7-State Breakdown",
+            "type": "stacked_bar",
+            "y_label": "%",
+            "autoscale": false,
+            "y_min": 0.0,
+            "y_max": 100.0,
+            "grid": {"col": 1, "row": 0, "col_span": 1, "row_span": 1},
+            "mode": "overlay",
+            "signals": [
+              {"element_id": "srv_shipping", "metric": "working_pct", "label": "Working %", "color": "#3fb950"},
+              {"element_id": "srv_shipping", "metric": "waiting_resource_pct", "label": "Wait Operator %", "color": "#bc8cff"},
+              {"element_id": "srv_shipping", "metric": "failed_pct", "label": "Failed/Maint %", "color": "#f85149"},
+              {"element_id": "srv_shipping", "metric": "starved_pct", "label": "Starved %", "color": "#6e7681"}
+            ]
+          }
+        ]
+      },
+      "input_ports": [
+        {"id": "P1", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Fleet Signals"},
+        {"id": "P2", "kind": "signal", "direction": "input", "cardinality": "many", "name": "Station States"}
+      ],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c_src_q", "source_element": "src_inbound", "source_port": "flow_out", "target_element": "q_receiving", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {
+      "id": "c_agv_in",
+      "source_element": "q_receiving",
+      "source_port": "flow_out",
+      "target_element": "rack_main",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "extensions": {
+        "transport": {"requires_transporter": true, "transporter_id": "agv_fleet", "priority": 1}
+      }
+    },
+    {
+      "id": "c_fl_out",
+      "source_element": "rack_main",
+      "source_port": "flow_out",
+      "target_element": "srv_shipping",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "extensions": {
+        "transport": {"requires_transporter": true, "transporter_id": "forklift_fleet", "priority": 2}
+      }
+    },
+    {"id": "c_ship_snk", "source_element": "srv_shipping", "source_port": "flow_out", "target_element": "snk_dispatch", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

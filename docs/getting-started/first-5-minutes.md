@@ -45,4 +45,4 @@ Try this quick verification loop to see HERMES respond live:
    - Toggle **▶ Run** / restart to compare steady-state **WIP** and **Cycle** readouts in the bottom KPI status bar.
 5. Switch back to **2D**, drag the **Speed** slider at bottom-right to accelerate throughput, and watch the bottom-right clock (`t = ... s`) and Little's Law (`LL`) status indicator converge.
 
-Ready to explore every tool and workflow? Continue to the [HERMES Studio Reference Manual](../studio-guide/index.md) or try a full build in [Tutorials](../tutorials/index.md).
+Ready to explore every tool and workflow? Learn the simulation concepts in [Learn Simulation](../concepts/index.md), browse the [HERMES Studio Reference Manual](../studio-guide/index.md), or try a full build in [Tutorials](../tutorials/index.md). Also try **`Tools -> Run Replications & CIs`** on `M/M/c Station with Failures` to run 20 random seeds in seconds with 95% Student-$t$ confidence intervals.

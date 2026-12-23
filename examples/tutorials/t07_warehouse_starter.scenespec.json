@@ -1,0 +1,144 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "t07_warehouse_starter",
+    "name": "Tutorial 7 Starter: Warehouse Shell & Rack Layout",
+    "author": "Hermes Material Handling Lab",
+    "description": "Starter skeleton for Tutorial 7 containing Receiving Dock, Inbound Staging Queue, 4x3x1 High-Bay Rack, Shipping QC Station, and Outbound Trailers. Add Path Networks, Entity Docks, Resource Pools, and AGV/Forklift Transporters.",
+    "cad_zones": [
+      {
+        "label": "01 RECEIVING & AGV LOOP",
+        "rect": [-2.0, -3.5, 13.0, 12.5]
+      },
+      {
+        "label": "02 3D PALLET RACK (4x3x1)",
+        "rect": [11.0, -3.5, 8.5, 12.5]
+      },
+      {
+        "label": "03 FORKLIFT AISLE & SHIPPING",
+        "rect": [19.5, -3.5, 15.5, 12.5]
+      }
+    ]
+  },
+  "simulation": {
+    "time_unit": "seconds",
+    "warmup_time": 0.0,
+    "max_duration": 240.0,
+    "random_seed": 42,
+    "mode": "des_only"
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Warehouse Floor",
+        "elevation": 0.0,
+        "default_height": 6.0,
+        "visible": true
+      }
+    ],
+    "bounds": [-4.0, -5.0, 0.0, 38.0, 11.0, 7.0]
+  },
+  "scripts": [
+    {
+      "id": "hooks",
+      "name": "hooks.jl",
+      "order": 1,
+      "enabled": true,
+      "code": "# Add Tutorial 7 SKU zoning hook and shipping KPI monitor here via Inspector Hooks -> + New Function.\n"
+    }
+  ],
+  "elements": [
+    {
+      "id": "src_inbound",
+      "name": "Receiving Dock",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {"position": [0.0, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [40.0, 180.0], "color": "#f39c12"},
+      "properties": {
+        "interarrival_time": {"type": "constant", "value": 6.5},
+        "default_attributes": {"entity_type": "pallet", "visual_shape": "pallet"}
+      },
+      "input_ports": [],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "q_receiving",
+      "name": "Inbound Staging",
+      "kind": "queue",
+      "level_id": "level_ground",
+      "transform": {"position": [3.2, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 2.0, 1.0]},
+      "editor": {"graph_position": [170.0, 180.0], "color": "#3498db"},
+      "properties": {"capacity": 30, "discipline": "FIFO"},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "rack_main",
+      "name": "High-Bay Rack",
+      "kind": "storage_rack",
+      "level_id": "level_ground",
+      "transform": {"position": [12.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [4.8, 1.2, 4.2]},
+      "editor": {"graph_position": [440.0, 180.0], "color": "#2563eb"},
+      "properties": {
+        "bays": 4,
+        "levels": 3,
+        "depth": 1,
+        "bay_width_m": 1.2,
+        "level_height_m": 1.4,
+        "slot_depth_m": 1.2,
+        "double_sided": false,
+        "depth_mode": "single_deep",
+        "putaway_policy": "by_sku_zone",
+        "retrieval_policy": "fifo",
+        "sku_attr": "sku",
+        "sku_zone_map": {"SKU_A": [1, 2], "SKU_B": [3, 4]},
+        "min_dwell_sec": 6.0,
+        "base_lift_time_sec": 0.6,
+        "lift_time_per_level_sec": 0.4
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Putaway In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Retrieve Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "srv_shipping",
+      "name": "Shipping QC Station",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {"position": [24.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [2.4, 2.0, 1.4]},
+      "editor": {"graph_position": [760.0, 180.0], "color": "#2ecc71"},
+      "properties": {
+        "capacity": 1,
+        "service_time": {"type": "constant", "value": 3.5}
+      },
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [{"id": "flow_out", "kind": "flow", "direction": "output", "cardinality": "many", "name": "Flow Out"}],
+      "metric_ports": []
+    },
+    {
+      "id": "snk_dispatch",
+      "name": "Outbound Trailers",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {"position": [30.5, 2.0, 0.0], "rotation": [0.0, 0.0, 0.0], "scale": [1.0, 1.0, 1.0]},
+      "geometry": {"shape": "box", "dimensions": [1.6, 1.4, 1.0]},
+      "editor": {"graph_position": [940.0, 180.0], "color": "#e74c3c"},
+      "properties": {"record_sojourn": true},
+      "input_ports": [{"id": "flow_in", "kind": "flow", "direction": "input", "cardinality": "many", "name": "Flow In"}],
+      "output_ports": [],
+      "metric_ports": []
+    }
+  ],
+  "connections": [
+    {"id": "c1", "source_element": "src_inbound", "source_port": "flow_out", "target_element": "q_receiving", "target_port": "flow_in", "link_type": "flow", "enabled": true},
+    {"id": "c2", "source_element": "srv_shipping", "source_port": "flow_out", "target_element": "snk_dispatch", "target_port": "flow_in", "link_type": "flow", "enabled": true}
+  ]
+}

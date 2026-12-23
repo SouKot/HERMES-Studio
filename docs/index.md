@@ -1,42 +1,42 @@
 # HERMES Studio Documentation
 
-<span class="hermes-badge hermes-badge--community">Community Beta v0.1.0-beta</span>
+<span class="hermes-badge hermes-badge--community">Community Beta v0.2.0-beta</span>
 <span class="hermes-badge hermes-badge--mature">DES &amp; Crowd: V&amp;V Mature</span>
 <span class="hermes-badge hermes-badge--experimental">Fire &amp; Smoke CFD: Experimental Preview</span>
 
-**HERMES Studio** is a 100% offline, zero-telemetry 3D desktop app for **discrete-event systems (DES)**, **accumulating ZPA conveyors**, and **pedestrian crowd flow** — powered by **Julia**, **Godot 4**, and live **Dear ImGui / ImPlot** charts. Built on the registered open-source (AGPLv3) Julia packages [`SimCore.jl`](https://github.com/SouKot/SimCore.jl) and [`SimDES.jl`](https://github.com/SouKot/SimDES.jl).
+**HERMES Studio** is a 100% offline, zero-telemetry 3D desktop app for **discrete-event systems (DES)**, **material handling & AGV networks**, and **pedestrian crowd flow**, powered by **Julia**, **Godot 4**, and live **Dear ImGui / ImPlot** charts. Built on the registered open-source (AGPLv3) Julia packages [`SimCore.jl`](https://github.com/SouKot/SimCore.jl) and [`SimDES.jl`](https://github.com/SouKot/SimDES.jl).
 
 <div class="grid cards" markdown>
 
--   **Install & First 5 Minutes**
+-   **Install & Learn Simulation**
 
     ---
 
-    Unpack the self-contained bundle (no Julia/Godot/Python needed) and run your first model in minutes.
+    Unpack the self-contained bundle and read *Simulation in 15 Minutes* to build the mental model from first principles.
 
-    [:octicons-arrow-right-24: Installation](getting-started/installation.md) · [First 5 Minutes](getting-started/first-5-minutes.md)
+    [:octicons-arrow-right-24: Installation](getting-started/installation.md) · [Learn Simulation](concepts/index.md)
 
--   **Guided Tutorials**
-
-    ---
-
-    Build a manufacturing cell, hot-swap custom `HermesAPI` routing, and couple crowd egress with DES baggage claim.
-
-    [:octicons-arrow-right-24: Browse Tutorials](tutorials/index.md)
-
--   **Scripting & `HermesAPI`**
+-   **8 Guided Tutorials & Conveyor Labs**
 
     ---
 
-    Script Studio IDE, live hot-swap, AST Safe Mode, 25 copy-paste recipes, and all 279 helper signatures.
+    Build zero-code factories, Jackson V&V networks, 7-state bottleneck studies, kitting cells, and AGV/forklift warehouses.
 
-    [:octicons-arrow-right-24: Scripting Overview](scripting/index.md) · [Cookbook](scripting/cookbook.md)
+    [:octicons-arrow-right-24: Browse Tutorials](tutorials/index.md) · [Conveyor Labs](tutorials/conveyor-labs.md)
 
--   **Theory, V&V & Benchmarks**
+-   **Scripting, Hooks & `HermesAPI`**
 
     ---
 
-    Analytical queueing proofs, `58/58 MUST` crowd scorecards, experimental CFD scope, and reproducible peer benchmarks.
+    Project Folders, `.hermes` bundles, `Call Function` hooks, `Dry-Run`, 25 + 10 recipes, and all 309 helper signatures.
+
+    [:octicons-arrow-right-24: Hooks Guide](scripting/hooks-guide.md) · [API Reference](scripting/api/index.md)
+
+-   **Theory, V&V & Replications**
+
+    ---
+
+    Analytical queueing proofs, `58/58 MUST` crowd scorecards, multi-seed Student-$t$ confidence intervals, and benchmarks.
 
     [:octicons-arrow-right-24: Theory & V&V](verification/index.md) · [Benchmarks](benchmarks/index.md)
 
@@ -44,7 +44,7 @@
 
 ## Live Studio Showcase
 
-*All animations below were captured directly from the live **HERMES Studio Community Edition (`v0.1.0-beta`)** binary.*
+*All animations below were captured directly from the live **HERMES Studio Community Edition (`v0.2.0-beta`)** binary.*
 
 === "1. 3D ZPA Conveyors & Live SimPlot"
 
@@ -64,14 +64,26 @@
 
     Validating and hot-swapping an `on_entry` `HermesAPI` Julia routing hook mid-simulation without restarting the engine clock ([download MP4](assets/media/03_script_studio_hotswap.mp4)).
 
+=== "4. 7-State Bottleneck Breakdown & Shifts"
+
+    ![Live 7-State Bottleneck Breakdown SimPlot](assets/media/04_bottleneck_breakdown.gif)
+
+    Manufacturing line streaming `Working`, `Setup`, `Blocked`, `Failed`, `Starved`, and `Off-Shift` percentages live inside `SimPlot` ([download MP4](assets/media/04_bottleneck_breakdown.mp4)).
+
+=== "5. Warehouse AGVs & Live Aisle Detours"
+
+    ![Warehouse AGV & Forklift Path Blocking Detour](assets/media/05_path_aisle_reroute.gif)
+
+    Fixed-guidepath AGVs, manual forklifts with licensed operators, and `A*` shortest-path rerouting when an aisle node is blocked live ([download MP4](assets/media/05_path_aisle_reroute.mp4)).
+
 ## Validation Maturity Matrix
 
 Each row shows one simulation domain, its underlying solver, release readiness badge (**`V&V Mature`** = full verification suite passing; **`Experimental Preview`** = active R&D), and headline benchmarks ([explore full Verification Hub](verification/index.md)).
 
 | Domain | Solver Engine | Validation Status | Primary Benchmarks |
 | :--- | :--- | :--- | :--- |
-| **Discrete Events & Queueing** | `SimDES.jl` (Serial + `ConservativePDESEngine`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Analytical $M/M/1$, $M/M/c$ Erlang-C, Pollaczek–Khinchine, Jackson networks, MTBF/MTTR (`94.7%` `src/` test coverage) |
-| **Conveyors & Material Handling** | `SimDES.jl` ZPA / Indexing Conveyors | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Conservation of items, photo-eye zone handoff, accumulation zero-overlap invariants |
+| **Discrete Events, Manufacturing & Replications** | `SimDES.jl` (Serial + `ConservativePDESEngine`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Analytical $M/M/1$, $M/M/c$ Erlang-C, Pollaczek–Khinchine, Jackson networks, 7-state bottlenecks, shifts/changeovers, multi-seed Student-$t$ CIs |
+| **Conveyors, Racks & AGV / Forklift Networks** | `SimDES.jl` Intralogistics Runtime | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | Zero-overlap ZPA/indexing conveyors, 3D `storage_rack` slotting, Dijkstra/A* `path_network`, `resource_pool` + `transporter` fleets |
 | **Pedestrian & Terminal Crowds** | `SimCrowd` (`CSM-V3`, `TTC`, `GCF`, `SFM`, `FMM`, `MLECM`) | <span class="hermes-badge hermes-badge--mature">V&amp;V Mature</span> | `58/58 MUST` scorecard (`0` failures), Weidmann FD, Seyfried, RiMEA `T1–T15`, ISO 20414, `50k` 8T CPU (`4.45 ms/step`); `50k` CUDA GPU (`0.277 ms/step`, upcoming Pro/GPU) |
 | **3D Fire & Smoke CFD** | `SimFluid` Low-Mach Solver | <span class="hermes-badge hermes-badge--experimental">Experimental Preview</span> | Preliminary Steckler compartment & Cleary detector interlock checks; full NIST FDS comparison suite queued |
 
@@ -120,6 +132,6 @@ flowchart LR
     GUI["Godot 4 Studio (2D / 3D / Flow / Script Studio / SimPlot)"] <--> IPC["Authenticated Local IPC Bridge"]
     IPC <--> CORE["Open-Core Solvers (SimCore.jl + SimDES.jl)"]
     IPC <--> CROWD["SimCrowd (Multi-Core CPU in Beta; CUDA GPU in Pro)"]
-    IPC <--> API["HermesScripting (279 HermesAPI Helpers)"]
+    IPC <--> API["HermesScripting (309 HermesAPI Helpers)"]
     IPC -. "Experimental Preview" .-> CFD["SimFluid Low-Mach CFD"]
 ```

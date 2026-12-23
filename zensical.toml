@@ -116,6 +116,12 @@ nav = [
       "benchmarks/crowd-scaling.md",
     ]
   },
+  {
+    "Blog" = [
+      "blog/index.md",
+      "blog/coupling-julia-into-godot-4.md",
+    ]
+  },
 ]
 
 extra_css = ["stylesheets/hermes.css"]

@@ -1,6 +1,6 @@
 # Tutorial 6: Kitting, Attribute QC Sorting & Depalletizing Cell
 
-<span class="hermes-badge hermes-badge--mature">Hybrid GUI + Script Studio · V2.2b</span>
+<span class="hermes-badge hermes-badge--mature">Hybrid GUI + Script Studio</span>
 <span class="hermes-badge hermes-badge--community">Estimated Time: ~25 min</span>
 
 Modern packaging and remanufacturing lines constantly combine loose sub-components onto carriers (`palletizing`), route products dynamically through Vision Quality Control (`sorting`), and unpack returning containers back into individual traceable parts (`depalletizing`). In this tutorial you will wire `Combiner`, `Diverter`, and `Separator` blocks in HERMES Studio while preserving part-level SKUs from cradle to grave and verifying exact mass balance.

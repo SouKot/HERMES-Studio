@@ -1,6 +1,6 @@
 # Tutorial 7: Warehouse Racks, Fixed Path Networks, AGVs & Manual Forklifts
 
-<span class="hermes-badge hermes-badge--mature">Intralogistics GUI + Path Editor · V2.2c</span>
+<span class="hermes-badge hermes-badge--mature">Intralogistics GUI + Path Editor</span>
 <span class="hermes-badge hermes-badge--community">Estimated Time: ~30 min</span>
 
 Material handling failures almost always hide in interactions: an autonomous AGV fleet runs low on battery and stalls inbound staging, a `4x3x1` storage rack fills fast-moving SKU A zones unevenly, or a single manual forklift freezes because all qualified drivers from the shared `Resource Pool` are tied up inspecting outbound pallets. In this tutorial you will build a complete warehouse with three independent **Path Networks**, **Entity Access-Face Docking**, a **3D Storage Rack**, **Shared Operators**, and **AGV + Forklift Fleets**.

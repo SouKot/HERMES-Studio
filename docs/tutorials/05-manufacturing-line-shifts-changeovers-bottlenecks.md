@@ -1,6 +1,6 @@
 # Tutorial 5: Manufacturing Line — Shifts, Changeovers & 7-State Bottlenecks
 
-<span class="hermes-badge hermes-badge--mature">Hybrid GUI + Script Studio · V2.2a</span>
+<span class="hermes-badge hermes-badge--mature">Hybrid GUI + Script Studio</span>
 <span class="hermes-badge hermes-badge--community">Estimated Time: ~25 min</span>
 
 Real production lines rarely run uninterrupted. Shifts pause for breaks, CNC spindles wear down based on actual cutting hours, SKU changes force fixture setups, and tight buffers make fast upstream machines look idle when they are actually blocked. In this tutorial you will build a complete 4-stage manufacturing line cleanly in HERMES Studio, diagnose its true constraint with SimPlot's **7-State Bottleneck Breakdown**, and verify uncertainty across replications.

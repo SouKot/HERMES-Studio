@@ -27,6 +27,10 @@
 ### 3. Embedded Script Studio Live Hot-Swap (`Ctrl+S`)
 ![Script Studio HermesAPI Live Hot-Swap](docs/assets/media/03_script_studio_hotswap.gif)
 
+### 4. 3D Compartment Fire & Closed-Loop Smoke Control (Fluid ↔ DES, Experimental Preview)
+![Steckler Compartment Fire and Closed-Loop Smoke Control](docs/assets/media/06_steckler_fire_smoke_des.gif)
+*Coupled `SimFluid` 3D buoyancy-driven fire plume and upper smoke layer tripping a Cleary ceiling detector, driving a discrete-event BMS PLC interlock (`STANDBY → ALARM TRIP → ACTIVE EXHAUST`) to actuate the smoke exhaust fan.*
+
 ---
 
 ## Validation Maturity Matrix

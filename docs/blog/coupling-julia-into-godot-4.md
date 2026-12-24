@@ -1,6 +1,6 @@
 # Coupling Julia into Godot 4: Architecture and Lessons from Shipping a Standalone 3D Simulation Studio
 
-*Published: December 23, 2026 | Reading time: ~8 minutes*
+*Published: December 23, 2026 | Reading time: ~10 minutes*
 
 Industrial simulation software rarely gets the best of both worlds. Scientific and operations research libraries written in compiled languages give you massive throughput, but usually stop at scripts and static plots. At the other extreme, visual 2D/3D simulation packages give you interactive layouts and smooth animations, yet often lock engineers into proprietary UIs or single-threaded engines when experiments scale up.
 
@@ -111,11 +111,37 @@ Live 3D is great for visual debugging and stakeholder walkthroughs, but serious 
 
 Asking an industrial engineer or operations researcher to install matching versions of Julia, Godot, C++ extensions, and 30 package dependencies before opening their first factory model kills adoption immediately. Our distribution target was straightforward: download an archive on Linux or Windows, double-click one executable, and start modeling offline with zero telemetry.
 
-Building that experience surfaced three engineering challenges:
+### Standing on Julia's Compilation Evolution
 
-1. **Eliminating Time-to-First-X (TTFX):** Fresh Julia processes traditionally spend several seconds JIT-compiling plotting, network, and simulation code the first time a button is clicked. By compiling an ahead-of-time system image warmed with representative discrete-event, routing, crowd, and protocol workloads, the desktop backend launches and responds almost immediately on first model run.
-2. **Supporting live Julia scripting inside a compiled app:** Precompilation solves startup latency, yet it introduces a contradiction: simulation practitioners constantly need custom dispatching rules, arrival schedules, equipment lifecycle hooks, and custom KPIs. If everything is frozen into static machine code, users lose extensibility. We addressed this by separating the ahead-of-time compiled core runtime from an isolated **user model module** validated by a static AST safety check. When a user writes a function in the built-in Script Studio and presses run (or hot-swaps mid-simulation), only those lightweight user hook functions compile cleanly against the already-loaded core API, with zero external Julia toolchain required on the user's machine.
-3. **Cross-platform process supervision and display scaling:** Desktop bugs rarely appear symmetrically across operating systems. On Windows, cleanly supervising child worker processes (ensuring background Julia engines never become orphaned if the user force-closes the window), keeping native shared-library paths hermetic, and aligning canvas overlay widgets cleanly across different OS HiDPI scaling factors all required platform-specific testing beyond "it works on Linux."
+Shipping a desktop application like this today owes a huge amount to years of sustained work by the JuliaLang core team and package ecosystem. Not long ago, "compiling Julia for end-user distribution" effectively meant tolerating multi-second Time-to-First-Plot delays every time a fresh session started. Over recent Julia releases, the community built a practical compilation ladder where each step trades extra engineering discipline for faster startup and smaller deliverables:
+
+| Compilation Stage | Core Tooling | Best Fit | Extra Engineering Effort Required |
+| :--- | :--- | :--- | :--- |
+| **Stage 1: Package Precompilation** | `PrecompileTools.jl`, Julia 1.9+ native pkgimages | Open-source libraries (`SimCore.jl`, `SimDES.jl`) | Minimal code changes; drastically cuts interactive latency in a normal Julia session, though it still expects a local Julia install and leaves noticeable cold-start overhead for a standalone GUI. |
+| **Stage 2: Relocatable System Images** | `PackageCompiler.jl` | Full desktop authoring apps that still need live user scripting | Eliminates first-run JIT pauses across core workflows while keeping the dynamic runtime alive. Requires curating representative warm-up workloads so real UI paths stay precompiled, keeping native shared libraries relocatable across Linux and Windows, and accepting multi-hundred-MB bundles. |
+| **Stage 3: Trimmed Standalone Executables** | `juliac` and Julia 1.12+ trimming | Focused compute workers and native CLI solvers | Unlocks dramatically smaller binaries and rapid cold starts by stripping unused runtime and IR metadata. Requires strict end-to-end type stability, eliminating accidental dynamic dispatch, avoiding runtime `eval` or reflection on compiled paths, pruning heavy transitive dependencies, and cleanly isolating any live user scripting outside the trimmed binary boundary. |
+
+In short, each rung gives you leaner, faster startup, but demands progressively stricter static typing and tighter boundary hygiene.
+
+### Compilation and IP Protection: Julia vs. Python and C++/Rust
+
+Builders evaluating Julia for commercial desktop software often ask how its packaging and source-protection capabilities compare to Python or systems languages like C++ and Rust:
+
+| Dimension | Python | Julia (Today) | C++ / Rust |
+| :--- | :--- | :--- | :--- |
+| **Execution Speed & Cold Start** | Instant interpreter startup, but slow pure-Python loops unless hot paths move to C, Cython, or Rust. | Near-C steady-state throughput once ahead-of-time compiled via system images or trimmed binaries. | Native execution speed and minimal cold-start latency by default. |
+| **Binary Footprint & Tooling Maturity** | Mature cross-platform bundlers with moderate footprint containing an embedded interpreter. | Hundreds of MB for full system images; trimmed executables cut size sharply as tooling matures across platforms. | Smallest standalone binaries and the most mature cross-platform release toolchains. |
+| **Source / IP Protection & Asset Packaging** | Standard bundlers typically ship `.pyc` bytecode that is straightforward to decompile unless hot modules are compiled via Cython or Nuitka. | System images compile precompiled methods to native machine code while keeping runtime metadata; trimmed native binaries strip unused IR and compiler metadata to approach C++/Rust opacity, paired with standard engine asset packing on the Godot side. | Ahead-of-time machine code with stripped debug symbols provides the strongest practical baseline against casual source inspection. |
+| **Live User Scripting Inside the App** | Trivial (same language natively), at interpreted Python speeds. | User hooks compile to native code in the exact same language as the solver core once the runtime boundary is cleanly structured. | Requires embedding a second scripting runtime (Lua, Python, or Rhai) plus an FFI binding layer. |
+
+One practical security caveat applies across every row of that table: no client-side binary format or local asset encryption can make software mathematically immune to a determined reverse engineer with a debugger. Once code runs on a user's machine, sound engineering protection is about shipping compiled machine code without raw source or IR, using standard engine asset packaging, and backing distribution with clear licensing rather than security-by-obscurity claims.
+
+### Solving User Extensibility and Cross-Platform Desktop Quirks
+
+Building on top of Julia's compilation stack still left two hands-on packaging problems to solve for a smooth desktop beta:
+
+1. **Supporting live Julia scripting inside a compiled app:** Precompilation solves startup latency, yet it introduces a contradiction: simulation practitioners constantly need custom dispatching rules, arrival schedules, equipment lifecycle hooks, and custom KPIs. If everything is frozen into static machine code, users lose extensibility. We addressed this by separating the ahead-of-time compiled core runtime from an isolated **user model module** validated by a static AST safety check. When a user writes a function in the built-in Script Studio and presses run (or hot-swaps mid-simulation), only those lightweight user hook functions compile cleanly against the already-loaded core API, with zero external Julia toolchain required on the user's machine.
+2. **Cross-platform process supervision and display scaling:** Desktop bugs rarely appear symmetrically across operating systems. On Windows, cleanly supervising child worker processes (ensuring background Julia engines never become orphaned if the user force-closes the window), keeping native shared-library paths hermetic, and aligning canvas overlay widgets cleanly across different OS HiDPI scaling factors all required platform-specific testing beyond "it works on Linux."
 
 ---
 
@@ -145,6 +171,17 @@ Every beta architecture has real performance boundaries. Being clear about where
 - **GDScript MessagePack map decoding at 1,000+ live 3D entities:** While Godot draws dynamic vehicles and loads via GPU-instanced `MultiMeshInstance3D` pools, AGVs, discrete loads, and rack slot states currently still travel as nested MessagePack dictionaries decoded in single-threaded GDScript every snapshot. Our pedestrian crowd engine already uses a flat packed `Float32` binary array fast path, whereas logistics vehicles and items do not yet. That makes **dozens to low hundreds** of active AGVs and racks feel smooth in live 3D today, while pushing simultaneously into **thousands** of live tracked 3D pallets/vehicles hits single-threaded GDScript decoding overhead well before Julia or your GPU saturates. Moving AGV, item, and rack transforms onto that same packed binary buffer path is high on our follow-up list.
 - **Per-slot 3D rack heatmap updates:** Static 3D rack frames are built once on layout change, so dozens of racks with live heatmaps turned off are lightweight. However, toggling live 3D rack heatmaps (`occupancy`, `dwell`, or `sku` coloring) on across many huge racks currently updates individual slot cell materials on the CPU per snapshot. Converting rack heatmap overlays into a `MultiMeshInstance3D` layer will eliminate that CPU bottleneck.
 - **CPU Community Beta vs. GPU-ready continuous solvers:** Standalone Community Beta builds ship CPU-only solvers so any Windows or Linux user can extract and run the archive without CUDA/driver mismatches. The continuous crowd and 3D fluid solvers are already structured for GPU acceleration, which we plan to package for a future commercial **Pro** edition alongside commercial support.
+
+---
+
+## 6. Standing on Open-Source Shoulders
+
+A small-team simulation studio combining discrete events, crowds, fluid dynamics, live scripting, and interactive 3D graphics would not exist without foundational work across several open-source ecosystems:
+
+- **JuliaLang & the Julia Scientific Community:** Thank you to the core compiler and runtime contributors, the maintainers of `PrecompileTools.jl`, `PackageCompiler.jl`, `juliac`, and the `BinaryBuilder.jl` / `Yggdrasil` artifact infrastructure that makes reproducible cross-platform native libraries possible, as well as the authors of packages our runtime builds upon including `StaticArrays.jl`, `Distributions.jl`, `KernelAbstractions.jl`, `Ark.jl`, `HTTP.jl`, and `MsgPack.jl`.
+- **Godot Engine 4 & GDExtension (`godot-cpp`):** For a lightweight, cross-platform 2D/3D engine with hardware-instanced `MultiMeshInstance3D` rendering and a clean C++ extension API.
+- **Dear ImGui & ImPlot:** For enabling fast, interactive GPU-accelerated engineering charts directly inside the studio workspace.
+- **Numerical & Documentation Ecosystems:** Upstream numerical projects (including `ducc` for fast Fourier transforms) and modern open documentation tooling (**Zensical**, **MathJax**, and **Mermaid**).
 
 ---
 

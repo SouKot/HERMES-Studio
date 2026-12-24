@@ -7,7 +7,7 @@ Technical architecture notes, performance deep dives, and engineering lessons fr
 ## Articles
 
 ### [Coupling Julia into Godot 4: Architecture and Lessons from Shipping a Standalone 3D Simulation Studio](coupling-julia-into-godot-4.md)
-*Published: December 23, 2026 | ~10 min read*
+*Published: December 23, 2026 | ~12 min read*
 
 Why we chose out-of-process binary WebSocket IPC over embedding `libjulia` in-process, how client-side snapshot coalescing and `MultiMeshInstance3D` instancing keep the viewport smooth while the simulation accelerates, how Julia's compilation ladder compares to Python and C++/Rust for desktop distribution and IP protection, and acknowledgments of the open-source stacks behind HERMES Studio.
 

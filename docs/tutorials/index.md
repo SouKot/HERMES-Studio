@@ -1,4 +1,4 @@
-# Guided Modeling Tutorials (`v0.2.0-beta`)
+# Guided Modeling Tutorials (`v0.2.1-beta`)
 
 These eight progressive tutorials walk you through building, scripting, and verifying complete models inside HERMES Studio. Each tutorial starts from intuition and exact theory, steps through GUI and Script Studio authoring cleanly, and closes with quantitative **Checkpoint Verification Tables** tested automatically in CI.
 

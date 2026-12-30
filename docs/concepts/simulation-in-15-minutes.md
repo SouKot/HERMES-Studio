@@ -41,7 +41,7 @@ Before picking parameters or writing scripts, break any operational facility int
 | **What scarce labor or tooling is shared?** | Operators, certified forklift drivers, maintenance techs | **Resource Pool** (`resource_pool`) |
 | **Where do finished items leave?** | Outbound trailers, finished warehouse, scrap bin | **Sink / Discharge** (`sink`) |
 
-Additional specialized blocks in the catalog, such as **Shift Schedule**, **Combiner** (packing/palletizing), **Separator** (unpacking/dismantling), **Diverter** (branching/sorting), and **Storage Rack**, simply compose these same flow semantics.
+Additional specialized blocks in the catalog, such as **Shift Schedule**, **Combiner** (packing/palletizing), **Separator** (unpacking/dismantling), **Diverter** (branching/sorting — see [Queue vs. Diverter](../studio-guide/catalog-and-components.md#queue-vs-diverter)), and **Storage Rack**, simply compose these same flow semantics.
 
 ---
 

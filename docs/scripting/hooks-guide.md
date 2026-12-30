@@ -10,12 +10,20 @@ Before writing a single line of Julia, check whether a built-in GUI control alre
 
 | Task | Use Zero-Code GUI Instead | When to Write a `Call Function` Hook |
 | :--- | :--- | :--- |
-| **Branch by probability, round-robin, or shortest queue** | `Diverter` (`routing_strategy`) or Server `Routing Rule` | Multi-condition dispatch combining item attributes, downstream WIP, and resource availability |
+| **Branch by probability, round-robin, shortest queue, or utilization** | `Diverter` (`routing_strategy` + `blocked_behavior`) | Multi-condition dispatch combining item attributes, downstream WIP, and resource availability |
 | **Sequence-dependent tooling setups** | Server **Rules -> Sequence-Dependent Changeover Matrix** | Setup duration depends continuously on multiple item attributes (weight, temperature, color) |
 | **Shift breaks & unplanned breakdowns** | **`Shift Schedule`** + **Rules -> Failure Profiles** (`operating_time`, `cycle_count`) | Condition-based maintenance triggered by custom sensor thresholds or cumulative load |
 | **Shared operators or licensed drivers** | **`Resource Pool`** attached on station Process tab or `Transporter` | Dynamic driver/operator skill scoring or custom priority preemption |
 | **Simple pass/fail item sorting** | `Diverter` (`attribute_rules`) on `==`, `<`, `>` | Probabilistic defect generation, batch serial SKU tagging, or multi-step rework counters |
 | **Station utilization, bottlenecks, Lead Time** | Built-in **SimPlot** & **Run Replications & CIs** | Custom SLA pass/fail counters (`sla_met`), tagged cohort tallies (`vip_cycle_time`), or custom ratios |
+
+!!! tip "Prefer `Diverter` Over `Queue + on_exit` for Standard Routing"
+    Attaching an `on_exit` hook to a `Queue` works for custom rules, but has two subtle trade-offs compared to a declarative **`Diverter`**:
+
+    1. **Parallel DES (PDES) compatibility:** Any active zone hook disables PDES (arbitrary user closures cannot be assumed thread-safe across parallel partitions) and falls back to serial execution. Declarative `Diverter` blocks stay 100% PDES-compatible.
+    2. **Blocked-retry re-roll bias:** When a downstream station is full, `on_exit` runs again on every retry — so a naive `rand_uniform()` split inside `on_exit` will re-roll and bias traffic toward whichever branch opens first. `Diverter` prevents this automatically with `blocked_behavior = "block_upstream"`, `"reroute_open"`, or `"overflow_port"`.
+
+    See [Queue vs. Diverter (5 Concrete Examples)](../studio-guide/catalog-and-components.md#queue-vs-diverter) for side-by-side comparisons.
 
 ---
 
@@ -243,7 +251,7 @@ Shared scenes run in **AST Safe Mode** by default inside `UserModelModule`:
 
 | Capability | AST Safe Mode *(Default)* | Trusted Local Mode *(Opt-In Toggle)* |
 | :--- | :--- | :--- |
-| **All `HermesAPI` helpers (`309`), loops, structs, Base math** | Allowed | Allowed |
+| **All `HermesAPI` helpers (`310`), loops, structs, Base math** | Allowed | Allowed |
 | **`rand_uniform()`, deterministic CRN streams** | Allowed | Allowed |
 | **`println`, `log_event!`, counters, gauges, tallies** | Allowed | Allowed |
 | **Arbitrary OS `run(...)`, file I/O (`open`, `write`, `rm`), `eval`, `ccall`** | Blocked (flagged live by Validate) | Allowed for trusted local scripts only |

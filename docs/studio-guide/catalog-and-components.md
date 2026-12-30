@@ -20,16 +20,103 @@ You can place any component using either workflow:
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Queue / Staging Buffer** | `queue` | Finite or infinite buffer capacity with 6 dispatch disciplines: `FIFO`, `LIFO`, `Priority`, `EDD` (Earliest Due Date), `SPT` (Shortest Processing Time), and `Custom` comparator hook (`entity_a, entity_b`). |
+| **Queue / Staging Buffer** | `queue` | Finite or infinite buffer capacity with 6 dispatch disciplines (`FIFO`, `LIFO`, `Priority`, `EDD`, `SPT`, and `Custom` comparator hook) plus configurable 2D/3D visual layouts (`Line`, `Multi-Lane Grid`, `Stack`), `Max Visual Layers`, item spacing, and `+N` overflow badges. |
 
 ## 3. Processing & Flow Control
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$) with 7-state tracking (`Working`, `Setup`, `Wait Resource`, `Starved`, `Blocked`, `Failed`, `Off-Shift`). Supports generalized failure profiles (`operating_time`, `calendar_time`, `cycle_count`), `preempt_resume`, sequence-dependent changeover matrices, and `resource_pool` operator assignments. |
-| **Combiner (Pack / Join / Batch)** | `combiner` | Multi-port assembly/palletizing station joining a carrier (e.g. empty pallet) with BOM quantities of components (`pack`, `join`, `batch`) and attribute merge rules (`sum`, `max`, `concat`). |
+| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$) with 7-state tracking (`Working`, `Setup`, `Wait Resource`, `Starved`, `Blocked`, `Failed`, `Off-Shift`). Supports generalized failure profiles (`operating_time`, `calendar_time`, `cycle_count`), `preempt_resume`, sequence-dependent changeover matrices, `resource_pool` operator assignments, and optional `output_entity_type` part transformation on completion. |
+| **Combiner (Pack / Join / Batch)** | `combiner` | Multi-port assembly/palletizing station joining a carrier (e.g. empty pallet) with BOM quantities of components (`pack`, `join`, `batch`), automatic 3D carrier volume/weight packing (`auto_from_volume`), `output_entity_type` assignment, and attribute merge rules (`sum`, `max`, `concat`). |
 | **Separator (Unpack / Dismantle)** | `separator` | Splits packed carriers or batches back into original child entities (`unpack`) or copies (`split`), preserving child SKUs and attributes cleanly. |
-| **Diverter (Branch & Sorter)** | `diverter` | High-speed multi-branch sorter supporting `probabilistic` weights, `round_robin`, `shortest_queue`, `sequence_pattern`, `by_priority`, and visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`) with optional `overflow_port`. |
+| **Diverter (Branch & Sorter)** | `diverter` | High-speed multi-branch sorter supporting `probabilistic` weights, `round_robin`, `shortest_queue`, `lowest_utilization`, `most_free_capacity`, `sequence_pattern`, `by_priority`, and visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `contains`) with `block_upstream`, `reroute_open`, or `overflow_port` handling and optional `switch_time_sec`. |
+
+### Queue vs. Diverter (and When *Not* to Use a Queue `on_exit` Hook) {#queue-vs-diverter}
+
+Because both a **Queue** and a **Diverter** sit between processing stations and forward items downstream, it is easy to wonder why both exist — or whether you can replace a Diverter with a Queue plus an `on_exit` Script Studio hook.
+
+The mental model is simple:
+
+- A **Queue** decides **how many items can wait and in what order they leave** (`capacity` + `FIFO`, `LIFO`, `Priority`, `EDD`, `SPT`, or custom comparator).
+- A **Diverter** decides **which downstream branch an item enters** (`out_1`, `out_2`, …) and **what happens if that branch is full** (`block_upstream`, `reroute_open`, or `overflow_port`) — **without acting as a storage buffer**.
+
+#### Side-by-Side Comparison
+
+| Capability | **Queue (`queue`)** | **Diverter (`diverter`)** | **Queue + `on_exit` Hook** |
+| :--- | :--- | :--- | :--- |
+| **Primary role** | Buffering & release ordering | Multi-branch routing & sorting | Custom scripted escape hatch |
+| **Holds waiting WIP (`capacity`)?** | **Yes** (finite or infinite buffer) | **No** (push-fed routing hub — never adds a fake buffer) | **Yes** (inherits Queue buffer) |
+| **Physical actuation delay** | `0 s` (storage only) | Optional **`switch_time_sec`** (e.g., pusher / sorter gate time) | `0 s` |
+| **Output ports & canvas clarity** | Single `flow_out` port | Named **`out_1`, `out_2`, …** ports + optional `overflow_port` | Single `flow_out` port (logic hidden in code) |
+| **Blocked-branch handling** | Waits inside queue | Built-in **`block_upstream`** (non-re-rolling), **`reroute_open`**, **`overflow_port`** | Must hand-code; naive random hooks **re-roll on every retry** |
+| **Parallel DES (PDES) support** | **Yes** (full compiled fast path) | **Yes** (full compiled fast path) | **No** (arbitrary hook closures disable PDES for thread safety) |
+| **Zero-code GUI & Safe-Mode MCP** | **Yes** | **Yes** (8 built-in strategies) | Requires Script Studio (gated in MCP Safe Mode) |
+| **Built-in telemetry** | `queue_length`, wait time $W_q$ | `total_routed`, `counts_by_port`, `overflow_count`, `blocked_pct` | Must maintain manual counters |
+
+#### Five Examples That Highlight Each Difference
+
+=== "1. Probabilistic QA Split (No Re-Roll Bias & No Fake Buffer)"
+
+    **Scenario:** After inspection, `80%` of parts pass to **Packaging** (`out_1`) and `20%` go to a finite-capacity **Rework Bench** (`out_2`).
+
+    ```mermaid
+    flowchart LR
+        QC["QC Server"] --> DIV["Diverter (80/20, block_upstream)"]
+        DIV -->|"out_1 (80%)"| PKG["Packaging"]
+        DIV -->|"out_2 (20%)"| RWK["Rework (cap 2)"]
+    ```
+
+    - **Why use a Diverter:** It connects directly after `QC Server` without inserting an artificial buffer. More importantly, with `blocked_behavior = "block_upstream"`, the Diverter **commits** each part's random outcome once. If Rework is temporarily full, a failed part waits for Rework to open instead of being re-drawn.
+    - **Pitfall with `Queue + on_exit`:** When a downstream station is full, `on_exit` fires again on every blocked retry. A naive hook such as `rand_uniform() < 0.8 ? route_to!(:pkg) : route_to!(:rework)` silently **re-rolls the dice** on every retry and leaks defective parts into Packaging whenever Rework backs up!
+
+=== "2. High-Speed Conveyor Sorter (Actuation Delay + Overflow Loop)"
+
+    **Scenario:** Cartons leaving a belt conveyor pass a mechanical pusher (`switch_time_sec = 0.6 s`) that routes `sku == "EXPRESS"` to `out_1` and `sku == "STANDARD"` to `out_2`. If the target lane is jammed, the carton must keep riding into a recirculation loop (`out_3`).
+
+    ```mermaid
+    flowchart LR
+        CONV["Main Belt"] --> DIV["Diverter (attribute_rules, 0.6 s, overflow_port)"]
+        DIV -->|"out_1: EXPRESS"| L1["Express Lane"]
+        DIV -->|"out_2: STANDARD"| L2["Standard Lane"]
+        DIV -.->|"out_3: overflow"| REC["Recirculation Loop"]
+    ```
+
+    - **Why use a Diverter:** Models physical pusher actuation time (`switch_time_sec`), evaluates `attribute_rules` visually with zero code, automatically diverts jammed cartons via `blocked_behavior = "overflow_port"`, and reports `counts_by_port` + `overflow_count` directly in SimPlot. A `Queue` has neither `switch_time_sec` nor an overflow port.
+
+=== "3. Parallel Machines: Queue Alone vs. Queue + Diverter"
+
+    **Scenario A — Two identical CNC machines:**
+
+    ```mermaid
+    flowchart LR
+        SRC["Source"] --> Q["Input Queue (FIFO, cap 40)"] --> SRV["CNC Cell (Server, servers = 2)"] --> SNK["Sink"]
+    ```
+
+    You do **not** need a Diverter here — a single `Queue` feeding a `Server` with `servers = 2` is cleaner and mathematically exact.
+
+    **Scenario B — Heterogeneous lines (e.g., Fast CNC + Legacy CNC, or separate downstream queues):**
+
+    ```mermaid
+    flowchart LR
+        SRC["Source"] --> Q["Order Queue (EDD / Priority)"] --> DIV["Diverter (lowest_utilization, reroute_open)"]
+        DIV -->|"out_1"| FAST["CNC Fast (3 s)"]
+        DIV -->|"out_2"| OLD["CNC Legacy (6 s)"]
+    ```
+
+    Here both blocks play distinct roles: **`Queue`** buffers orders and sequences them by due date (`EDD`), while **`Diverter`** balances load across distinct machines with `reroute_open` and tracks separate `diverter.blocked_pct` vs. `queue.queue_length` metrics.
+
+=== "4. Large Multi-Line Facilities Running Parallel DES (PDES)"
+
+    **Scenario:** A 50-station factory or terminal where you want HERMES's execution planner to engage **Parallel DES (PDES)** across CPU threads.
+
+    - **Why use a Diverter:** Every built-in `Queue` and `Diverter` strategy runs on compiled, engine-owned state machines (`has_des_hooks = false`), keeping **PDES** unlocked.
+    - **Pitfall with `Queue + on_exit`:** Even though Julia JIT-compiles your hook, arbitrary user closures can read or mutate shared globals and cross-partition state. For thread safety and determinism, the execution planner automatically disables PDES whenever any zone hook is attached and falls back to serial execution (plus per-event `HookContext` overhead).
+
+=== "5. When to Choose Queue Alone — or a Hook"
+
+    - **Use `Queue` alone** whenever you only need storage capacity and dispatch ordering (`FIFO`, `LIFO`, `Priority`, `EDD`, `SPT`) feeding one downstream block (or one multi-channel `Server`).
+    - **Use a Script Studio hook** only when the branching rule truly cannot be expressed declaratively — for example, scoring downstream lanes by a combined formula of item urgency, live operator skill availability, and a custom `Data Table` lookup.
+    - **Tip:** Even when you do need custom routing code, attaching your logic to a **Diverter's `on_route` hook** (`routing_strategy = "custom_hook"`) still preserves named branch ports (`out_1`, `out_2`, …), `switch_time_sec`, and automatic `counts_by_port` telemetry.
 
 ## 4. Resources & Shared Labor
 
@@ -41,7 +128,7 @@ You can place any component using either workflow:
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Source / Infeed** | `source` | Entity generator supporting deterministic, exponential, Erlang, normal, triangular, and time-varying NHPP arrival patterns, batch arrivals, initial attributes, and max-entity caps. |
+| **Source / Infeed** | `source` | Entity generator supporting deterministic, exponential, Erlang, normal, triangular, and time-varying NHPP arrival patterns, batch arrivals, `entity_type` blueprint binding, initial attributes, and max-entity caps. |
 | **Sink / Discharge** | `sink` | Terminal entity collector recording throughput, sojourn cycle time, and custom `on_entry` metrics/invariants. |
 
 ## 6. Crowd & Pedestrian
@@ -91,7 +178,7 @@ See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix)
 ## 11. Fire & Fluid Dynamics *(Experimental Preview)*
 
 !!! warning "Experimental Preview: Not Certified for Regulatory Fire Engineering Sign-Off"
-    The components below run on CPU/preview kernels in Community Beta `v0.2.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for a future `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
+    The components below run on CPU/preview kernels in Community Beta `v0.2.1-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for a future `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
 
 | Component | `kind` | Purpose |
 | :--- | :--- | :--- |

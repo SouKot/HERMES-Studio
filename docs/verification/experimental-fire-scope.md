@@ -38,9 +38,9 @@ The current `SimFluid` prototype targets **coupled prototyping, fire-drill scena
 
 HERMES distinguishes between **one-way hazard sampling** (`SimFluid → SimCrowd`), **weak thermodynamic two-way coupling** (`SimCrowd ↔ SimFluid` heat and $\text{CO}_2$ source terms), and **strong aerodynamic/geometric coupling** (physical doorway blockage and momentum drag). Only the first two exist in runtime today; the third is on the post-`v0.5` roadmap.
 
-**How to read this table:** Each row compares one coupling tier (**Coupling Tier**) by its **Status in `v0.1.0-beta`**, what fields transfer **Fluid $\to$ Crowd**, what feedback transfers **Crowd $\to$ Fluid**, and **Recommended Use**.
+**How to read this table:** Each row compares one coupling tier (**Coupling Tier**) by its **Status in `v0.2.1-beta`**, what fields transfer **Fluid $\to$ Crowd**, what feedback transfers **Crowd $\to$ Fluid**, and **Recommended Use**.
 
-| Coupling Tier | Status in `v0.1.0-beta` | Fluid $\to$ Crowd | Crowd $\to$ Fluid | Recommended Use |
+| Coupling Tier | Status in `v0.2.1-beta` | Fluid $\to$ Crowd | Crowd $\to$ Fluid | Recommended Use |
 | :--- | :--- | :--- | :--- | :--- |
 | **1-Way Hazard Coupling** | **Default in HERMES Studio** (`enable_two_way = false`) | Jin/Fridolf smoke walking speed reduction + Purser FED (`CO`, $\text{CO}_2$ hyperventilation, $\text{O}_2$ hypoxia, convective heat) | None (fluid solver sees static empty geometry) | All NIST FDS / Steckler fire V&V baselines and fire-driven ASET/RSET evacuation studies |
 | **Weak Thermodynamic 2-Way** | **Implemented (Opt-In)** (`enable_two_way = true`) | Same Jin/Fridolf + Purser FED sampling | Non-atomic sort-and-reduce scatter of sensible metabolic heat (`occupant_heat_watts`, default `120 W`) and exhaled $\text{CO}_2$ (`occupant_co2_gps`, default `0.008 g/s`) | Qualitative crowd-warmth or exploratory enclosed-room experiments where limitations below are acceptable |

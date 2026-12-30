@@ -1,6 +1,6 @@
 # `HermesAPI` Reference Manual
 
-<span class="hermes-badge hermes-badge--mature">309 Registered Helpers · 6 Domains</span>
+<span class="hermes-badge hermes-badge--mature">310 Registered Helpers · 6 Domains</span>
 
 This reference is generated automatically from `HermesScripting.HELPER_CATALOG` so signatures, summaries, and examples always match the exact runtime bundled in HERMES Studio.
 
@@ -75,7 +75,7 @@ Toggle **`Essentials (~45)`** inside Script Studio's helper drawer to filter to 
 | Domain | Helpers | Status | Categories | Documentation |
 | :--- | ---: | :--- | :--- | :--- |
 | `:core` | 118 | <span class="hermes-badge hermes-badge--mature">Core · Foundation</span> | `attributes`, `containment`, `globals`, `identity`, `ports`, `random`, `resources`, `shifts`, `tables`, `telemetry` | [Browse `core.md`](core.md) |
-| `:des` | 131 | <span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> | `carrier_cargo`, `control`, `creation`, `events`, `intake`, `kinematics`, `navigation`, `resources`, `routing`, `server`, `state`, `storage`, `transporters` | [Browse `des.md`](des.md) |
+| `:des` | 132 | <span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> | `carrier_cargo`, `control`, `creation`, `events`, `intake`, `kinematics`, `navigation`, `resources`, `routing`, `server`, `state`, `storage`, `transporters` | [Browse `des.md`](des.md) |
 | `:crowd` | 26 | <span class="hermes-badge hermes-badge--mature">Crowd · V&amp;V Mature</span> | `crowd`, `flow`, `spatial` | [Browse `crowd.md`](crowd.md) |
 | `:fluid` | 18 | <span class="hermes-badge hermes-badge--experimental">Experimental Preview</span> | `control_network`, `fluid` | [Browse `fluid.md`](fluid.md) |
 | `:studio_fx` | 14 | <span class="hermes-badge hermes-badge--community">Studio UI</span> | `visual_fx`, `visuals` | [Browse `studio_fx.md`](studio_fx.md) |

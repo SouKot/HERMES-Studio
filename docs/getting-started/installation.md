@@ -1,6 +1,6 @@
 # Installation & System Requirements
 
-<span class="hermes-badge hermes-badge--community">Community Edition · v0.1.0-beta</span>
+<span class="hermes-badge hermes-badge--community">Community Edition · v0.2.1-beta</span>
 <span class="hermes-badge hermes-badge--mature">100% Offline · Zero Telemetry</span>
 
 **HERMES Studio** ships as a single relocatable desktop bundle containing:
@@ -26,18 +26,18 @@
 
 === "Linux (x86_64)"
 
-    1. Download `HERMES-0.1.0-beta-linux-x86_64-community.tar.gz` and `HERMES-0.1.0-beta-linux-x86_64-community.tar.gz.sha256` from GitHub Releases.
+    1. Download `HERMES-0.2.1-beta-linux-x86_64-community.tar.gz` and `HERMES-0.2.1-beta-linux-x86_64-community.tar.gz.sha256` from GitHub Releases.
     2. Verify the download checksum:
 
         ```bash
-        sha256sum -c HERMES-0.1.0-beta-linux-x86_64-community.tar.gz.sha256
+        sha256sum -c HERMES-0.2.1-beta-linux-x86_64-community.tar.gz.sha256
         ```
 
     3. Extract to a directory on a native POSIX filesystem (such as `$HOME/apps` or `/opt`):
 
         ```bash
-        tar -xzf HERMES-0.1.0-beta-linux-x86_64-community.tar.gz
-        cd HERMES-0.1.0-beta-linux-x86_64-community
+        tar -xzf HERMES-0.2.1-beta-linux-x86_64-community.tar.gz
+        cd HERMES-0.2.1-beta-linux-x86_64-community
         ```
 
     4. Verify cryptographic binary integrity and bundled Community license without opening a GUI window:
@@ -60,14 +60,11 @@
 
 === "Windows (x86_64)"
 
-    !!! note "Windows Portable `.zip` Coming Next"
-        Initial `v0.1.0-beta` ships **Linux `x86_64`** first. The **Windows `x86_64`** portable `.zip` is planned for an upcoming beta update on GitHub Releases.
-
-    1. Download `HERMES-0.1.0-beta-windows-x86_64-community.zip` and its `.sha256` checksum file from GitHub Releases.
+    1. Download `HERMES-0.2.1-beta-windows-x86_64-community.zip` and its `.sha256` checksum file from GitHub Releases.
     2. Verify the archive hash in PowerShell:
 
         ```powershell
-        Get-FileHash .\HERMES-0.1.0-beta-windows-x86_64-community.zip -Algorithm SHA256
+        Get-FileHash .\HERMES-0.2.1-beta-windows-x86_64-community.zip -Algorithm SHA256
         ```
 
     3. Extract the `.zip` into a local folder (for example, `C:\Tools\HERMES\`) and open a terminal inside the extracted directory.
@@ -80,7 +77,7 @@
     5. Double-click **`hermes.exe`** (or run `.\hermes.exe` from PowerShell).
 
     !!! info "Unsigned Beta Notice (Windows SmartScreen)"
-        Early `v0.1.0-beta` releases are not yet signed with a Microsoft Authenticode OV/EV certificate, so Windows Defender SmartScreen may display *"Windows protected your PC"*. Once you have confirmed the SHA-256 hash matches GitHub Releases, click **More info** and then **Run anyway**.
+        Early `v0.2.1-beta` releases are not yet signed with a Microsoft Authenticode OV/EV certificate, so Windows Defender SmartScreen may display *"Windows protected your PC"*. Once you have confirmed the SHA-256 hash matches GitHub Releases, click **More info** and then **Run anyway**.
 
 ## Command-Line Flags (`hermes` / `hermes.exe`)
 
@@ -94,6 +91,7 @@ Pass flags directly to the `hermes` supervisor executable to customize threads, 
 | `--port <port>` | Auto-selected | Sets the localhost IPC port used between HERMES Studio and `hermes-engine`. |
 | `--engine-arg <arg>` | — | Forwards an argument to `hermes-engine` (repeat per argument, e.g. `--engine-arg --threads=8 --engine-arg --fluid=cpu`). |
 | `--studio-arg <arg>` | — | Forwards an argument to Godot Studio (for example, `./hermes --studio-arg --rendering-driver --studio-arg opengl3`). |
+| `--mcp` | Off | Launches the built-in local stdio JSON-RPC 2.0 MCP server (**Beta Preview**). Supports `--workspace`, `--attach`, `--script-policy`, and `--allow-scripts` — see [MCP AI Co-Pilot](../studio-guide/mcp-ai-copilot.md). |
 
 ## License Resolution & Edition Boundaries
 
@@ -109,7 +107,7 @@ The launcher resolves license files strictly locally using this precedence order
 
 ### Community vs. Commercial Editions
 
-| Aspect | Community Edition (`v0.1.0-beta`) | Commercial Licenses (`Indie` / `Pro` / `Enterprise`, upcoming `v0.2.0+`) |
+| Aspect | Community Edition (`v0.2.1-beta`) | Commercial Licenses (`Indie` / `Pro` / `Enterprise`, upcoming) |
 | :--- | :--- | :--- |
 | **Permitted Use** | Learning, academic research, open evaluation, non-commercial prototyping | Client-billed deliverables, consulting, commercial digital twins |
 | **Active Domains** | `core`, `des`, `crowd`, `studio_fx`, `verification`, `fluid` *(Experimental Preview on CPU)* | Commercial domain packs, multi-core/GPU compute tiers, team/air-gap options |

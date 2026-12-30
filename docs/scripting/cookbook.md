@@ -306,7 +306,7 @@ end
 ### 24. Smoke Obscuration Exhaust-Fan Interlock *(Experimental Preview)*
 
 !!! warning "Experimental Preview (`SimFluid`)"
-    CFD detector and mechanical vent helpers use `SimFluid` preview kernels in `v0.1.0-beta`. Validate against engineering standards before regulatory fire-safety use.
+    CFD detector and mechanical vent helpers use `SimFluid` preview kernels in `v0.2.1-beta`. Validate against engineering standards before regulatory fire-safety use.
 
 ```julia
 if detector_tripped(ctx, "Detector_1") || smoke_extinction(ctx) >= 0.08

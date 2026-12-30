@@ -1,6 +1,6 @@
 # Discrete Event & Conveyors (`:des`)
 
-<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **131 helpers**
+<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **132 helpers**
 
 Multi-queue intake pulls, queue/server state inspection, failure & pause actuation, dynamic routing, custom DEVS FEL event scheduling, ZPA conveyor kinematics, and carrier–cargo token matching.
 
@@ -395,7 +395,7 @@ e = create_entity!(:pallet, lot=42)
 Register reusable runtime entity template.
 
 ```julia
-define_entity_type!([ctx,] type_name; mesh=:box, color=:cyan, size=1.0, default_attrs=Dict())
+define_entity_type!([ctx,] type_name; mesh=:box, color=:cyan, size=1.0, dimensions=nothing, default_attrs=Dict())
 ```
 
 **Example:**
@@ -416,6 +416,20 @@ destroy_entity!([ctx,] [target=item()])
 
 ```julia
 destroy_entity!()
+```
+
+### `set_entity_type!`
+
+Assign a declared product or carrier type and update entity visuals/defaults.
+
+```julia
+set_entity_type!([ctx,] [target=item(),] type_id; reset_visuals=true) -> EntityHandle
+```
+
+**Example:**
+
+```julia
+set_entity_type!(:carton)
 ```
 
 ### `spawn_to_port!`

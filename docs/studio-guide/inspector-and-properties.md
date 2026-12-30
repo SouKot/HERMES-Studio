@@ -26,10 +26,10 @@ Every element shares a consistent **Pinned Header** (color swatch, editable name
 
     - **Stochastic Distributions:** Select `constant` / `deterministic`, `exponential`, `erlang` ($k, \mu$), `normal`, `triangular`, or time-varying `NHPP` schedules with live embedded **Distribution Sparkline** preview.
     - **MTBF / MTTR Failures:** Enable `MTBF_MTTR` on stations/conveyors to model stochastic breakdowns (`Mean Time Between Failures` and `Mean Time To Repair`).
-- **Conveyors, Racks & Fleets:** Configure conveyor length/speed/ZPA zones (`free_flow`, `accumulating`, `indexing`), `storage_rack` dimensions (`bays`, `levels`, `depth`), `by_sku_zone` ABC slotting, and `min_dwell_sec`, or link a `transporter` fleet (`:automatic` vs. `:manual` + driver `resource_pool`) onto a `path_network`.
+    - **Conveyors, Racks & Fleets:** Configure conveyor length/speed/ZPA zones (`free_flow`, `accumulating`, `indexing`), `storage_rack` dimensions (`bays`, `levels`, `depth`), `by_sku_zone` ABC slotting, and `min_dwell_sec`, or link a `transporter` fleet (`:automatic` vs. `:manual` + driver `resource_pool`) onto a `path_network`.
     - **Failure Clocks & Preemption:** Add multiple generalized failure profiles (`operating_time` wear-and-tear, `calendar_time`, `cycle_count`) with `preempt_resume`, `preempt_restart`, or `finish_current` and `Pause during off-shift`.
     - **Path Network Matrix & Entity Docks:** On a `path_network` element, inspect edges (`1W` / `2W`), toggle bidirectional access directly inside the interactive **Connectivity Matrix**, and review bound access-face docks (`follow_entity`, `approach_yaw_rad`).
-    - **Safety Color Coding:** Fields editable live while running are badged in green; structural parameters requiring a reset before taking effect are badged in amber.
+    - **Zero-Restart Display Edits vs. Restart Required Banner:** Visual styling, label/stat settings, hide/lock toggles, queue visual stacking options, and appearance-only product type changes apply **immediately** while running or paused without resetting the run. True physics or structural edits (badged in amber) display a non-blocking **Restart Required** banner and switch **`▶ Run`** to **`↻ Restart`** (automatically cleared on Reset, Restart, or Undo back to the running state).
 
 === "2. Geometry"
 
@@ -38,8 +38,10 @@ Every element shares a consistent **Pinned Header** (color swatch, editable name
     - **Transform:** `X`, `Y`, `Z` coordinates, heading rotation (degrees), and `Length` / `Width` / `Height` bounds.
     - **Floor Assignment:** Assign the element to a configured Spatial Level so toggling floor `Vis` or shifting `Elev Z` updates 2D & 3D views cleanly.
     - **Waypoints & Polygons:** Edit conveyor centerline spline control points or `walkable_room` polygon vertices numerically (or drag visually in 2D/3D).
-    - **2D Canvas Label Style:** Override font family (`Sans`, `Mono`, `Serif`), font size, **`Theme Default (Auto)`** or named colors, and reset dragged label offsets.
-    - **Visual Preset:** Select built-in 3D representation presets (such as `fids_billboard`, `controller_plc`, conveyor frames, or automated machine housings).
+    - **2D/3D Geometry Library & Visibility:** Choose from redesigned industrial 3D station models (`3D Preset`, grouped by recommended vs. full library geometries such as `cnc_enclosure`, `popup_wheel_sorter`, `roller_buffer`, `fids_billboard`, and `schedule_board`), select an explicit `2D Preset` footprint (or `auto`), and toggle **Visible in 3D** on any element (including logical `Shift Schedule` totems).
+    - **Accent Color Swatches & Format Painter:** Pick from curated industrial accent colors with 1-click **Reset** (synced across 2D and 3D). Multi-select stations to apply **Batch Visual Appearance** changes with single-step Undo, or right-click to **Copy / Paste Visual Style** across 2D and 3D viewports.
+    - **Queue Visual Layout & Overflow:** On queues, choose **`Item Layout`** (`Line`, `Multi-Lane Grid`, or `Stack`), **`Overflow Display`** (`Stack Capped`, `Flat Capped`, `Extend Line`), **`Max Visual Layers`**, and **`Item Spacing (m)`** (`0.14 m` default) with a live inline visual-capacity hint. Deep queues cap displayed boxes cleanly with an exact **`+N`** overflow badge in both 2D and 3D while always keeping any selected item visible.
+    - **2D Canvas Label & Stat Style:** Override font family (`Sans`, `Mono`, `Serif`), font weight, **Name Size**, **Stat Size**, **`Theme Default (Auto)`** or custom colors, and reset dragged label offsets.
 
 === "3. Ports"
 
@@ -53,7 +55,7 @@ Every element shares a consistent **Pinned Header** (color swatch, editable name
     Configures zero-code branching, sequence-dependent setups, failure rules, and path connectivity:
 
     - **Sequence-Dependent Changeover Matrix:** Specify SKU attribute key (`sku`), **Charge setup on first part**, and rule rows (`__init__ -> A`, `A -> B`, `* -> *`).
-    - **Diverter & Routing Rules:** Configure `probabilistic` weights, `round_robin`, `shortest_queue`, `sequence_pattern`, or visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`) plus `overflow_port`.
+    - **Diverter & Routing Rules:** Configure `probabilistic` weights, `round_robin`, `shortest_queue`, `lowest_utilization`, `most_free_capacity`, `sequence_pattern`, or visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`) plus `blocked_behavior` (`block_upstream`, `reroute_open`, `overflow_port`). See [Queue vs. Diverter](catalog-and-components.md#queue-vs-diverter) for when to use a Diverter instead of a Queue or `on_exit` hook.
     - **Attribute Rule Builder:** Stamp custom attributes onto entities at arrival or departure without writing Julia hooks.
 
     ![Failure Profiles & Changeover Matrix in Rules Tab](../assets/studio-guide/09_inspector_failures_changeovers.png)
@@ -75,7 +77,22 @@ Every element shares a consistent **Pinned Header** (color swatch, editable name
     - **KPI Readouts:** Queue occupancy, rack fill %, fleet jobs, completed count, mean waiting time, and instantaneous throughput.
     - **Runtime Overrides:** Adjust `runtime_editable` parameters (such as conveyor speed or blocking a path node) live mid-run and observe downstream response immediately.
 
-## Safe Element Renaming (`++f2++`)
+## 3. Product & Carrier Types (`entity_types`) & 3D Pallet Packing
+
+Define reusable product (`part`) and carrier (`carrier`, such as pallets or totes) blueprints directly in your scene from the **Product & Carrier Types** section in the **Outliner** (click **`+ Type`**):
+
+- **3-Tab Blueprint Editor & Live 3D Turntable:** Customize physical **`L × W × H`** dimensions, **9 built-in 2D/3D shapes** (`box`, `carton`, `crate`, `tray`, `pcb_board`, `bottle`, `cylinder`, `tote`, `pallet`), color, material finish, **`weight_kg`**, **`conveyor_pitch_m`**, **`stackable`**, and default spawn attributes while previewing the part on a live 3D turntable.
+- **Station Bindings:** Bind an entity type on **Source** (spawned item type), **Server** (`output_entity_type` to transform a part into a new product type after processing), and **Combiner** (`output_entity_type` + carrier packing).
+- **Automatic 3D Pallet Packing:** On carrier types, define a **`load_volume`** (`L × W × H`) and max payload weight. Setting a Combiner's **`Packing Capacity Mode`** to **`Auto from Carrier Volume`** automatically computes how many child parts fit cleanly in 3D (testing 90° orientation and weight limits), places unstretched children onto the pallet, and warns if BOM quantities exceed physical capacity.
+
+## 4. Live Item Tracing & Per-Instance Editing
+
+While a simulation is **running or paused**, click any active product in the **2D Canvas**, **3D Viewport**, or **Outliner** (including individual items packed inside a pallet or carrier) to open the **Live Item Inspector**:
+
+- **One-Click Visual Trace Debugging:** Recolor an individual item using **6 quick trace swatches** or a full color picker (plus **Reset** to restore its type blueprint color) to follow a specific part through queues, diverters, and bottlenecks.
+- **Live Attribute & Geometry Overrides:** Override the item's `entity_type`, 3D shape, material finish, `L × W × H` dimensions, priority, weight, or custom attributes immediately—even while paused, with instant viewport refresh and without resetting the simulation.
+
+## 5. Safe Element Renaming (`++f2++`)
 
 Press **`++f2++`** while an element is selected to focus its ID/name field. Renaming an element through the Inspector updates all references safely across connections, flow graphs, `ControlNetwork` interlocks, and Outliner entries in one atomic operation.
 

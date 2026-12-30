@@ -67,6 +67,11 @@ nav = [
         ]
       },
       {
+        "AI & Automation" = [
+          "studio-guide/mcp-ai-copilot.md",
+        ]
+      },
+      {
         "Reference" = [
           "studio-guide/keyboard-shortcuts.md",
         ]
@@ -85,7 +90,7 @@ nav = [
         ]
       },
       {
-        "API Reference (309 Helpers)" = [
+        "API Reference (310 Helpers)" = [
           "scripting/api/index.md",
           "scripting/api/core.md",
           "scripting/api/des.md",

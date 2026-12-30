@@ -1,6 +1,6 @@
 # HERMES Studio Example Models
 
-All models below are licensed under the **MIT License** (see [`../LICENSE`](../LICENSE)) and verified against **HERMES Studio Community Edition (`v0.2.0-beta`)**.
+All models below are licensed under the **MIT License** (see [`../LICENSE`](../LICENSE)) and verified against **HERMES Studio Community Edition (`v0.2.1-beta`)**.
 
 To open any model in Studio: launch `./hermes` (or `hermes.exe`), click **File → Open**, and select the `.scenespec.json`, `.scenespec`, or `.hermes` bundle file.
 

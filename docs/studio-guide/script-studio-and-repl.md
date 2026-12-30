@@ -45,4 +45,4 @@ You do **not** need to stop or restart a long-running simulation to refine custo
   - Keep **AST Safe Mode** enabled for shared or untrusted scenes; disable it only for trusted local models that explicitly require extra Julia stdlib calls.
 - **Interactive Julia REPL:** Use the bottom REPL pane in **Script Studio** to evaluate quick expressions, inspect active module functions, and query live simulation metrics interactively under `UserModelModule`.
 
-Dive into all 309 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).
+Dive into all 310 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).

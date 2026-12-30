@@ -1,6 +1,6 @@
 # HERMES Studio Documentation
 
-<span class="hermes-badge hermes-badge--community">Community Beta v0.2.0-beta</span>
+<span class="hermes-badge hermes-badge--community">Community Beta v0.2.1-beta</span>
 <span class="hermes-badge hermes-badge--mature">DES &amp; Crowd: V&amp;V Mature</span>
 <span class="hermes-badge hermes-badge--experimental">Fire &amp; Smoke CFD: Experimental Preview</span>
 
@@ -28,7 +28,7 @@
 
     ---
 
-    Project Folders, `.hermes` bundles, `Call Function` hooks, `Dry-Run`, 25 + 10 recipes, and all 309 helper signatures.
+    Project Folders, `.hermes` bundles, `Call Function` hooks, `Dry-Run`, 25 + 10 recipes, and all 310 helper signatures.
 
     [:octicons-arrow-right-24: Hooks Guide](scripting/hooks-guide.md) · [API Reference](scripting/api/index.md)
 
@@ -44,7 +44,7 @@
 
 ## Live Studio Showcase
 
-*All animations below were captured directly from the live **HERMES Studio Community Edition (`v0.2.0-beta`)** binary.*
+*All animations below were captured directly from the live **HERMES Studio Community Edition (`v0.2.1-beta`)** binary.*
 
 === "1. 3D ZPA Conveyors & Live SimPlot"
 
@@ -132,6 +132,6 @@ flowchart LR
     GUI["Godot 4 Studio (2D / 3D / Flow / Script Studio / SimPlot)"] <--> IPC["Authenticated Local IPC Bridge"]
     IPC <--> CORE["Open-Core Solvers (SimCore.jl + SimDES.jl)"]
     IPC <--> CROWD["SimCrowd (Multi-Core CPU in Beta; CUDA GPU in Pro)"]
-    IPC <--> API["HermesScripting (309 HermesAPI Helpers)"]
+    IPC <--> API["HermesScripting (310 HermesAPI Helpers)"]
     IPC -. "Experimental Preview" .-> CFD["SimFluid Low-Mach CFD"]
 ```

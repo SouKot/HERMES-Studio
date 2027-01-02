@@ -1,12 +1,54 @@
 # Studio Visuals & Viewport FX (`:studio_fx`)
 
-<span class="hermes-badge hermes-badge--community">Studio UI</span> **14 helpers**
+<span class="hermes-badge hermes-badge--community">Studio UI</span> **22 helpers**
 
 Runtime 3D entity meshes, sizes, labels, highlights, pedestrian capsule colors/bubbles/breadcrumbs, fluid colormaps & cut-planes, alarm beacons, camera focus, and HUD banners.
 
 *Auto-generated from `HermesScripting.HELPER_CATALOG` (`export_hermes_api_docs.jl`).*
 
 ## Viewport & Fluid Visual FX
+
+### `clear_agent_color!`
+
+Clear any script-applied color override on a pedestrian or item.
+
+```julia
+clear_agent_color!([ctx,] [agent=item()])
+```
+
+**Example:**
+
+```julia
+clear_agent_color!()
+```
+
+### `clear_andon_override!`
+
+Restore automatic live 7-state engine telemetry on a station's 3D Andon beacon.
+
+```julia
+clear_andon_override!([ctx,] [station=self()])
+```
+
+**Example:**
+
+```julia
+clear_andon_override!()
+```
+
+### `clear_custom_mesh!`
+
+Clear a runtime custom .glb/.gltf mesh override and revert to built-in shape.
+
+```julia
+clear_custom_mesh!([ctx,] [target=item()])
+```
+
+**Example:**
+
+```julia
+clear_custom_mesh!()
+```
 
 ### `flash_alarm_beacon!`
 
@@ -38,7 +80,7 @@ focus_camera_on!("Exit_North")
 
 ### `set_agent_color!`
 
-Override agent capsule color (e.g. green, red, charcoal).
+Override pedestrian or item 2D/3D trace color (:red, :gold, #RRGGBB, or RGB).
 
 ```julia
 set_agent_color!([ctx,] [agent=item(),] color)
@@ -48,6 +90,76 @@ set_agent_color!([ctx,] [agent=item(),] color)
 
 ```julia
 set_agent_color!(:red)
+```
+
+### `set_andon_state!`
+
+Override a station's 3D Andon beacon & status rim (:busy, :idle, :setup, :blocked, :waiting_resource, :failed, :alarm, :off_shift, :auto).
+
+```julia
+set_andon_state!([ctx,] [station=self(),] state; duration=0.0)
+```
+
+**Example:**
+
+```julia
+set_andon_state!(:alarm, duration=10.0)
+```
+
+### `set_conveyor_zpa_overlay!`
+
+Dynamically toggle live 3D ZPA zone indicator lights on a conveyor.
+
+```julia
+set_conveyor_zpa_overlay!([ctx,] [conveyor=self(),] enabled::Bool)
+```
+
+**Example:**
+
+```julia
+set_conveyor_zpa_overlay!(true)
+```
+
+### `set_crowd_color_lens!`
+
+Switch collective 2D/3D pedestrian color lens (:default, :profile, :speed, :state, :los).
+
+```julia
+set_crowd_color_lens!([ctx,] mode)
+```
+
+**Example:**
+
+```julia
+set_crowd_color_lens!(:los)
+```
+
+### `set_crowd_heatmap!`
+
+Switch live 3D floor heatmap overlay (:off, :los, :density, :footfall).
+
+```julia
+set_crowd_heatmap!([ctx,] mode)
+```
+
+**Example:**
+
+```julia
+set_crowd_heatmap!(:los)
+```
+
+### `set_custom_mesh!`
+
+Assign a runtime custom .glb/.gltf 3D mesh override on an entity or station.
+
+```julia
+set_custom_mesh!([ctx,] [target=item(),] mesh_path::AbstractString)
+```
+
+**Example:**
+
+```julia
+set_custom_mesh!("assets/meshes/gearbox.glb")
 ```
 
 ### `set_fluid_colormap!`

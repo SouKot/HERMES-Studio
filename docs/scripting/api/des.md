@@ -1,6 +1,6 @@
 # Discrete Event & Conveyors (`:des`)
 
-<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **132 helpers**
+<span class="hermes-badge hermes-badge--mature">DES · V&amp;V Mature</span> **145 helpers**
 
 Multi-queue intake pulls, queue/server state inspection, failure & pause actuation, dynamic routing, custom DEVS FEL event scheduling, ZPA conveyor kinematics, and carrier–cargo token matching.
 
@@ -416,6 +416,20 @@ destroy_entity!([ctx,] [target=item()])
 
 ```julia
 destroy_entity!()
+```
+
+### `entity_type`
+
+Product/Carrier entity_type ID assigned to the active item.
+
+```julia
+entity_type([ctx,] [target=item()]) -> String
+```
+
+**Example:**
+
+```julia
+et = entity_type()
 ```
 
 ### `set_entity_type!`
@@ -1200,6 +1214,20 @@ hold_entity!([ctx,] [target=item(),] duration::Real)
 hold_entity!(5.0)
 ```
 
+### `next_sequence_station`
+
+Peek the next station ID in item's routing sequence without advancing.
+
+```julia
+next_sequence_station([ctx,] [target=item()]) -> String
+```
+
+**Example:**
+
+```julia
+nxt = next_sequence_station()
+```
+
 ### `pending_unpacked`
 
 Number of unpacked/dismantled items buffered at separator outlet.
@@ -1298,6 +1326,34 @@ route_to_shortest!([ctx,] candidates=connected_entities(:out_flow))
 route_to_shortest!()
 ```
 
+### `routing_sequence`
+
+Active declarative routing sequence ID assigned to item.
+
+```julia
+routing_sequence([ctx,] [target=item()]) -> Symbol
+```
+
+**Example:**
+
+```julia
+seq = routing_sequence()
+```
+
+### `sequence_step`
+
+Current 1-based step index inside item's routing sequence (0 before step 1).
+
+```julia
+sequence_step([ctx,] [target=item()]) -> Int
+```
+
+**Example:**
+
+```julia
+k = sequence_step()
+```
+
 ### `set_batch_size!`
 
 Dynamically update combiner batch target size.
@@ -1310,6 +1366,34 @@ set_batch_size!([ctx,] [station=self(),] n::Int)
 
 ```julia
 set_batch_size!(12)
+```
+
+### `set_routing_sequence!`
+
+Assign or switch item's active declarative routing sequence and 1-based step cursor.
+
+```julia
+set_routing_sequence!([ctx,] [target=item(),] seq_id; step=0) -> Symbol
+```
+
+**Example:**
+
+```julia
+set_routing_sequence!(:Part2; step=0)
+```
+
+### `set_sequence_step!`
+
+Jump item's routing sequence cursor to a specific 1-based step.
+
+```julia
+set_sequence_step!([ctx,] [target=item(),] step::Int) -> Int
+```
+
+**Example:**
+
+```julia
+set_sequence_step!(2)
 ```
 
 ### `staging_count`
@@ -1482,6 +1566,34 @@ capacity([ctx,] [target=self()]) -> Int
 
 ```julia
 cap = capacity()
+```
+
+### `entity_type_departures`
+
+Cumulative system exits for a given entity_type.
+
+```julia
+entity_type_departures([ctx,] entity_type) -> Int
+```
+
+**Example:**
+
+```julia
+n = entity_type_departures(:Part1)
+```
+
+### `entity_type_mean_sojourn`
+
+Mean end-to-end cycle/sojourn time [s] for a given entity_type.
+
+```julia
+entity_type_mean_sojourn([ctx,] entity_type) -> Float64
+```
+
+**Example:**
+
+```julia
+ct = entity_type_mean_sojourn(:Part1)
 ```
 
 ### `fill_ratio`
@@ -1666,6 +1778,62 @@ shortest_entity([ctx,] candidates) -> EntityHandle
 s = shortest_entity(connected_entities(:out_flow))
 ```
 
+### `sink_departures`
+
+Cumulative entity departures exited through a specific named sink.
+
+```julia
+sink_departures([ctx,] sink_id) -> Int
+```
+
+**Example:**
+
+```julia
+n = sink_departures("sink_shipped")
+```
+
+### `sink_mean_sojourn`
+
+Mean end-to-end sojourn time [s] for entities exited through a named sink.
+
+```julia
+sink_mean_sojourn([ctx,] sink_id) -> Float64
+```
+
+**Example:**
+
+```julia
+w = sink_mean_sojourn("sink_shipped")
+```
+
+### `station_mean_queue`
+
+Cumulative time-weighted mean waiting queue length L_q at station.
+
+```julia
+station_mean_queue([ctx,] [target=self()]) -> Float64
+```
+
+**Example:**
+
+```julia
+lq = station_mean_queue()
+```
+
+### `station_mean_wait`
+
+Cumulative mean queue wait time W_q [s] at station.
+
+```julia
+station_mean_wait([ctx,] [target=self()]) -> Float64
+```
+
+**Example:**
+
+```julia
+wq = station_mean_wait()
+```
+
 ### `station_state`
 
 Current dominant 7-state label (:working, :setup, :blocked, :starved, :failed, :off_shift, :paused, :waiting_resource).
@@ -1692,6 +1860,20 @@ station_state_pct([ctx,] [target=self()]) -> NamedTuple
 
 ```julia
 pcts = station_state_pct()
+```
+
+### `station_wip`
+
+Total work-in-process at station (queue_length + in_service).
+
+```julia
+station_wip([ctx,] [target=self()]) -> Int
+```
+
+**Example:**
+
+```julia
+w = station_wip()
 ```
 
 ### `tail_entity`

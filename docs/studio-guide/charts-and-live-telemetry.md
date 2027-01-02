@@ -68,6 +68,6 @@ Single runs can mislead whenever random arrivals, cycle times, or breakdowns exi
 *Completed multi-seed replication report displaying the **Primary Bottleneck** banner, Student-$t$ 95% confidence bounds, auto-discovered custom KPIs, and **`Select KPIs...`** controls.*
 
 !!! info "Community Edition Export Attribution"
-    In Free Community Edition (`v0.2.1-beta`), exported PNG plots, CSV telemetry files, and Verification Dossier Markdown reports include a clean **Community Edition (Non-Commercial)** attribution notice. Commercial Indie and Pro licenses remove Community watermarks and footers automatically.
+    In Free Community Edition (`v0.3.0-beta`), exported PNG plots, CSV telemetry files, and Verification Dossier Markdown reports include a clean **Community Edition (Non-Commercial)** attribution notice. Commercial Indie and Pro licenses remove Community watermarks and footers automatically.
 
 Next: customize behavior in Julia without rebuilding the engine in [Script Studio & Julia REPL](script-studio-and-repl.md).

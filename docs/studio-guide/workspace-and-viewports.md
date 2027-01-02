@@ -6,7 +6,9 @@ HERMES Studio separates spatial modeling (**2D** and **3D**), process connectivi
 
 Use **2D** for rapid plant layout, walkable concourse drawing, and wiring component flows:
 
-- **Navigation:** Pan by middle-drag (or right-drag), zoom smoothly around the cursor with the scroll wheel, or click **Frame All** on the bottom-center canvas overlay toolbar to fit the entire scene.
+- **Navigation, Zoom-Adaptive Grid & Live Coordinate HUD:** Pan by middle-drag (or right-drag), zoom smoothly around the cursor with the scroll wheel (up to **`12×`** for crisp `0.10 m` architectural tracing, even when hovering over blocks), or click **Frame All** on the bottom-center canvas overlay toolbar to fit the entire scene. A top-right **Coordinate HUD** displays live cursor world coordinates `(X, Y)` in meters plus active resize/draw dimensions (`Size: W × H`).
+- **Unified Optional Grid Snap (`Snap (G)`):** Toggle **`Snap: ON/OFF`** (`++g++`) and pick a grid increment (`0.10 m`, `0.25 m`, `0.50 m`, `1.00 m`, `2.00 m`) from the canvas overlay toolbar. Grid snapping applies uniformly across block creation, dragging, corner resizing, CAD zones, walkable polygons, path nodes, conveyors, unlocked blueprint dragging, and the 3D gizmo; hold **`++alt++`** during any drag to bypass snap temporarily.
+- **2D Marquee Box-Selection & Global Clipboard (`++ctrl+c++` / `++ctrl+x++` / `++ctrl+v++`):** Click-and-drag on empty canvas (or inside a `walkable_room` without moving the floorplate) to marquee-select multiple blocks (`Shift+Drag` to add). Use **Cut (`++ctrl+x++`)**, **Copy (`++ctrl+c++`)**, **Paste (`++ctrl+v++`)** (preserving internal connections), **Duplicate (`++ctrl+d++`)**, **Select All (`++ctrl+a++`)**, and **Edit** menu actions across 2D, 3D, and Flow views.
 - **Overlay Toolbar (2D Mode):**
   - **Group (`++ctrl+g++`) / Ungroup (`++ctrl+shift+g++`):** Bundle selected elements into a reusable subsystem or unpack them.
   - **Template:** Package selected elements into a reusable catalog template stored inside the scene.
@@ -17,7 +19,7 @@ Use **2D** for rapid plant layout, walkable concourse drawing, and wiring compon
   - **5-Mode Path Network Editor:** When a `path_network` is active, use the top toolbar (`1` Select, `2` Add Node, `3` Connect `1-Way`, `4` Connect `2-Way`, `5` Chain Nodes) to snap nodes onto entity access faces, block or unblock nodes live, and verify connectivity.
   - **Auto-Layout & Wire Styles:** Arrange schematic nodes horizontally, inspect proactive port-compatibility highlights while dragging wires, and switch wire shapes between curved and orthogonal routing.
   - **Floor Filter (`All Floors` / Floor `N`):** Isolate geometry on a single elevation when authoring multi-story terminals or buildings.
-- **Full Undo / Redo (`++ctrl+z++` / `++ctrl+y++`):** Drag moves, connections, port edits, label positions, and Inspector changes support single-step undo and redo.
+- **Full Undo / Redo (`++ctrl+z++` / `++ctrl+y++` or `++ctrl+shift+z++`):** Drag moves (coalesced atomically), connections, port edits, copy/paste batches, CAD imports, label positions, and Inspector changes support single-step undo and redo with live action tooltips on the toolbar buttons.
 
 ![Interactive 2D Labels & CAD Zones](../assets/studio-guide/08_labels_and_cad_zones_2d.png)
 
@@ -40,9 +42,13 @@ Switch to **3D** before or during a simulation run to inspect 3D machinery meshe
   - **`++w++`:** Translate mode (move along `X`/`Y`/`Z` axes)
   - **`++e++`:** Rotate mode (yaw heading)
   - **`++r++`:** Resize mode (footprint length/width/scale)
-  - **`++g++`:** Toggle active 3D gizmo visibility
+  - **`++g++`:** Toggle unified 2D/3D **Grid Snap** (`ON`/`OFF`)
   - **`++escape++`:** Cancel active gizmo drag or clear gizmo focus
-- **Overlay Toolbar (3D Mode):** Toggle 3D directional flow arrows and adjust arrow scale alongside the Floor Filter.
+- **Live 3D Floor Heatmaps, Collective Crowd Color Lenses & Individual Agent Tracing:**
+  - **3D Floor Heatmap Overlay (`Heatmap` dropdown):** Switch on-demand between **`Off`** (zero runtime overhead), **`Fruin LOS`** (`A`–`F` pedestrian density brackets with floating legend), **`Density`** (EMA-smoothed $\text{ped/m}^2$), and **`Footfall`** (cumulative pedestrian traffic).
+  - **Collective Crowd Color Lens (`Crowd` dropdown):** Color all active pedestrians simultaneously in both 2D and 3D by **`Profile`** (default), **`Speed`**, **`State`** (`walking`, `queuing`, `waiting`, `in_service`), or local **`Fruin LOS`**.
+  - **Individual 2D & 3D Pedestrian Picking & Trace Debugging:** Click any pedestrian directly in **3D** or **2D** (while running or paused) to inspect live speed, state, and itinerary target, pin a custom **Trace Color** (6 quick swatches or color picker that supersedes collective lenses), toggle a color-matched **2D & 3D Breadcrumb Trail**, or toggle **Follow in 3D Camera**.
+- **Overlay Toolbar (3D Mode):** Toggle 3D directional flow arrows and adjust arrow scale alongside the Floor Filter, Wall Cutaway, Crowd Color Lens, and Floor Heatmap controls.
 
 ## 3. Multi-Level Spatial Floor Manager
 

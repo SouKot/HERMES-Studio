@@ -1,0 +1,1123 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "author": "Hermes",
+    "id": "live_motion_and_custom_glb_showcase",
+    "name": "Live 3D Motion, Andon Beacons & Custom .glb Assets"
+  },
+  "simulation": {
+    "duration": 3600.0,
+    "end_time": 3600.0,
+    "max_duration": 3600.0,
+    "mode": "des_only",
+    "random_seed": 42,
+    "seed": 42,
+    "time_unit": "seconds",
+    "warmup_time": 0.0
+  },
+  "abm_config": {
+    "enabled": false,
+    "model_name": "SFM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "bounds": [
+      -50.0,
+      -50.0,
+      0.0,
+      50.0,
+      50.0,
+      10.0
+    ],
+    "coordinate_system": "right_handed_z_up",
+    "length_unit": "meters",
+    "levels": [
+      {
+        "default_height": 4.5,
+        "elevation": 0.0,
+        "id": "level_ground",
+        "name": "Ground Floor",
+        "visible": true
+      }
+    ],
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "entity_types": [
+    {
+      "default_attributes": {},
+      "id": "carton",
+      "name": "Shipping Carton",
+      "physics": {
+        "conveyor_pitch_m": 0.0,
+        "stackable": true,
+        "weight_kg": 1.0
+      },
+      "role": "part",
+      "visual": {
+        "color": "#c49a6c",
+        "custom_mesh_path": "",
+        "dimensions": [
+          0.45,
+          0.35,
+          0.3
+        ],
+        "edge_outline": true,
+        "material_style": "matte_cardboard",
+        "mesh_rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "carton"
+      }
+    },
+    {
+      "default_attributes": {},
+      "id": "pallet",
+      "name": "Standard Pallet",
+      "physics": {
+        "allow_90deg_rotation": true,
+        "conveyor_pitch_m": 0.0,
+        "deck_offset_z_m": 0.14,
+        "load_volume": [
+          1.0,
+          0.86,
+          1.2
+        ],
+        "max_payload_kg": 0.0,
+        "slot_gap_m": 0.04,
+        "stackable": false,
+        "weight_kg": 15.0
+      },
+      "role": "carrier",
+      "visual": {
+        "color": "#d4a76a",
+        "custom_mesh_path": "",
+        "dimensions": [
+          1.05,
+          0.9,
+          0.14
+        ],
+        "edge_outline": true,
+        "material_style": "wood_slat",
+        "mesh_rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "pallet"
+      }
+    },
+    {
+      "default_attributes": {},
+      "id": "part",
+      "name": "Standard Part",
+      "physics": {
+        "conveyor_pitch_m": 0.0,
+        "stackable": true,
+        "weight_kg": 1.0
+      },
+      "role": "part",
+      "visual": {
+        "color": "#38bdf8",
+        "custom_mesh_path": "",
+        "dimensions": [
+          0.4,
+          0.4,
+          0.3
+        ],
+        "edge_outline": true,
+        "material_style": "painted_metal",
+        "mesh_rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "box"
+      }
+    },
+    {
+      "default_attributes": {},
+      "id": "part_custom_housing",
+      "name": "Custom GLB Housing",
+      "physics": {},
+      "role": "part",
+      "visual": {
+        "color": "#2563EB",
+        "custom_mesh_path": "assets/meshes/custom_crate_product.glb",
+        "dimensions": [
+          0.55,
+          0.4,
+          0.35
+        ],
+        "shape": "carton"
+      }
+    },
+    {
+      "default_attributes": {},
+      "id": "part_standard_carton",
+      "name": "Standard Carton",
+      "physics": {},
+      "role": "part",
+      "visual": {
+        "color": "#D97706",
+        "dimensions": [
+          0.5,
+          0.38,
+          0.32
+        ],
+        "shape": "carton"
+      }
+    },
+    {
+      "default_attributes": {},
+      "id": "tote",
+      "name": "Industrial Tote",
+      "physics": {
+        "allow_90deg_rotation": true,
+        "conveyor_pitch_m": 0.0,
+        "deck_offset_z_m": 0.04,
+        "load_volume": [
+          0.46,
+          0.34,
+          0.22
+        ],
+        "max_payload_kg": 0.0,
+        "slot_gap_m": 0.04,
+        "stackable": false,
+        "weight_kg": 2.0
+      },
+      "role": "carrier",
+      "visual": {
+        "color": "#2563eb",
+        "custom_mesh_path": "",
+        "dimensions": [
+          0.5,
+          0.38,
+          0.24
+        ],
+        "edge_outline": true,
+        "material_style": "satin_plastic",
+        "mesh_rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "shape": "tote"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#2ecc71",
+        "graph_position": [
+          170.0,
+          80.0
+        ]
+      },
+      "geometry": {
+        "auto_join": true,
+        "dimensions": [
+          6.0,
+          1.1,
+          0.9
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box",
+        "shape_params": {
+          "bend_angle_deg": 90.0,
+          "bend_radius": 2.0,
+          "helix_turns": 1.5,
+          "pass_spacing": 2.0,
+          "passes": 3,
+          "sweep_angle_deg": 90.0
+        },
+        "shape_preset": "straight"
+      },
+      "id": "conv_zpa",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        },
+        {
+          "cardinality": "one",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "pause_signal",
+          "kind": "signal",
+          "name": "Pause Signal",
+          "required": true
+        },
+        {
+          "cardinality": "one",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "speed_signal",
+          "kind": "signal",
+          "name": "Speed Signal",
+          "required": true
+        }
+      ],
+      "kind": "conveyor",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "in_transit",
+          "kind": "metric",
+          "name": "In-Transit Count",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "occupancy",
+          "kind": "metric",
+          "name": "Occupancy",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "speed",
+          "kind": "metric",
+          "name": "Speed",
+          "required": true
+        }
+      ],
+      "name": "ZPA Main Belt",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "flow_out",
+          "kind": "flow",
+          "name": "Flow Out",
+          "required": true
+        }
+      ],
+      "properties": {
+        "acceleration": 2.0,
+        "accumulation_gap": 0.0,
+        "accumulation_pitch": 0.75,
+        "capacity": 8,
+        "conveyor_mode": "accumulating",
+        "index_interval": 1.0,
+        "item_pitch": 0.75,
+        "length": 6.0,
+        "reversible": false,
+        "side_rails": "both",
+        "speed": 0.85
+      },
+      "transform": {
+        "position": [
+          8.5,
+          4.0,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true,
+        "zpa_overlay": "always_on"
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#d97706",
+        "graph_position": [
+          310.0,
+          80.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          1.6,
+          1.6,
+          1.0
+        ],
+        "elevation_end": 0.0,
+        "elevation_start": 0.0,
+        "shape": "box"
+      },
+      "id": "div_qc",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        }
+      ],
+      "kind": "diverter",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "overflow_count",
+          "kind": "metric",
+          "name": "Overflow Count",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "total_routed",
+          "kind": "metric",
+          "name": "Total Routed",
+          "required": true
+        }
+      ],
+      "name": "Swing-Arm QC Diverter",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "out_1",
+          "kind": "flow",
+          "name": "Branch 1",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "out_2",
+          "kind": "flow",
+          "name": "Branch 2",
+          "required": true
+        }
+      ],
+      "properties": {
+        "attribute_rules": [],
+        "blocked_behavior": "block_upstream",
+        "default_port": "out_1",
+        "overflow_port_id": "",
+        "priority_bands": [],
+        "routing_strategy": "probabilistic",
+        "sequence_pattern": [
+          1,
+          1
+        ],
+        "switch_time_sec": 0.0,
+        "weights": {
+          "out_1": 0.55,
+          "out_2": 0.45
+        }
+      },
+      "transform": {
+        "position": [
+          15.5,
+          4.0,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "swing_arm_diverter",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#3498db",
+        "graph_position": [
+          90.0,
+          80.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          2.8,
+          1.8,
+          0.4
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box"
+      },
+      "id": "q_infeed",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        },
+        {
+          "cardinality": "one",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "release_signal",
+          "kind": "signal",
+          "name": "Release / Gate Signal",
+          "required": true
+        }
+      ],
+      "kind": "queue",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "length",
+          "kind": "metric",
+          "name": "Queue Length",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "occupancy",
+          "kind": "metric",
+          "name": "Buffer Occupancy",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "wait_time",
+          "kind": "metric",
+          "name": "Avg Wait Time",
+          "required": true
+        }
+      ],
+      "name": "Infeed Buffer",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "flow_out",
+          "kind": "flow",
+          "name": "Flow Out",
+          "required": true
+        }
+      ],
+      "properties": {
+        "capacity": 6,
+        "custom_discipline": "",
+        "discipline": "FIFO",
+        "item_layout": "multi_lane_grid",
+        "item_spacing_m": 0.14,
+        "max_visual_layers": 2,
+        "max_wait_time": 300.0,
+        "overflow_display": "stack_capped"
+      },
+      "transform": {
+        "position": [
+          4.5,
+          4.0,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#8e44ad",
+        "graph_position": [
+          480.0,
+          80.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          1.6,
+          2.0,
+          1.2
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box"
+      },
+      "id": "snk_ship",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        }
+      ],
+      "kind": "sink",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "completed_count",
+          "kind": "metric",
+          "name": "Completed Count",
+          "required": true
+        }
+      ],
+      "name": "Finished Goods Out",
+      "output_ports": [],
+      "properties": {
+        "collect_metrics": true,
+        "record_sojourn": true
+      },
+      "transform": {
+        "position": [
+          24.0,
+          4.0,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#27ae60",
+        "graph_position": [
+          20.0,
+          80.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          1.6,
+          1.6,
+          1.4
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box"
+      },
+      "id": "src_infeed",
+      "input_ports": [],
+      "kind": "source",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "generation_count",
+          "kind": "metric",
+          "name": "Generated Count",
+          "required": true
+        }
+      ],
+      "name": "Housing Infeed",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "flow_out",
+          "kind": "flow",
+          "name": "Flow Out",
+          "required": true
+        }
+      ],
+      "properties": {
+        "batch_size": 1,
+        "entity_type": "part_custom_housing",
+        "entity_type_mix": [
+          {
+            "type": "part_custom_housing",
+            "weight": 0.7
+          },
+          {
+            "type": "part_standard_carton",
+            "weight": 0.3
+          }
+        ],
+        "interarrival_time": {
+          "mean": 1.25,
+          "type": "exponential"
+        },
+        "max_entities": 0,
+        "priority": 1,
+        "shift_schedule_id": "",
+        "visual_shape": "auto"
+      },
+      "transform": {
+        "position": [
+          1.0,
+          4.0,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#e67e22",
+        "graph_position": [
+          390.0,
+          28.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          2.2,
+          1.8,
+          1.6
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box"
+      },
+      "id": "srv_rework",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        },
+        {
+          "cardinality": "one",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "pause_signal",
+          "kind": "signal",
+          "name": "Pause Signal",
+          "required": true
+        }
+      ],
+      "kind": "server",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "state",
+          "kind": "metric",
+          "name": "State",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "utilization",
+          "kind": "metric",
+          "name": "Utilization",
+          "required": true
+        }
+      ],
+      "name": "Manual Inspection Bench",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "flow_out",
+          "kind": "flow",
+          "name": "Flow Out",
+          "required": true
+        }
+      ],
+      "properties": {
+        "failure_model": "None",
+        "failure_rate": 0.001,
+        "intake_mode": "slot_order",
+        "item_layout": "multi_lane_grid",
+        "item_spacing_m": 0.14,
+        "mtbf": 3600.0,
+        "mttr": 120.0,
+        "output_entity_type": "",
+        "process_mode": "standard",
+        "servers": 1,
+        "service_time": {
+          "scale": 2.2,
+          "shape": 2.5,
+          "type": "weibull"
+        },
+        "service_time_by_type": {},
+        "shift_schedule_id": "",
+        "speed_factor": 1.0
+      },
+      "transform": {
+        "position": [
+          19.5,
+          1.4,
+          0.8
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "editor": {
+        "collapsed": false,
+        "color": "#e67e22",
+        "graph_position": [
+          390.0,
+          136.0
+        ]
+      },
+      "geometry": {
+        "dimensions": [
+          2.4,
+          2.0,
+          2.0
+        ],
+        "elevation_end": 0.8,
+        "elevation_start": 0.8,
+        "shape": "box"
+      },
+      "id": "srv_robot_cnc",
+      "input_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "flow_in",
+          "kind": "flow",
+          "name": "Flow In",
+          "required": true
+        },
+        {
+          "cardinality": "one",
+          "data_type": "entity",
+          "direction": "input",
+          "id": "pause_signal",
+          "kind": "signal",
+          "name": "Pause Signal",
+          "required": true
+        }
+      ],
+      "kind": "server",
+      "level_id": "level_ground",
+      "library": "",
+      "library_version": "",
+      "metric_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "state",
+          "kind": "metric",
+          "name": "State",
+          "required": true
+        },
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "utilization",
+          "kind": "metric",
+          "name": "Utilization",
+          "required": true
+        }
+      ],
+      "name": "Custom GLB Robot CNC",
+      "output_ports": [
+        {
+          "cardinality": "many",
+          "data_type": "entity",
+          "direction": "output",
+          "id": "flow_out",
+          "kind": "flow",
+          "name": "Flow Out",
+          "required": true
+        }
+      ],
+      "properties": {
+        "failure_model": "Generalized",
+        "failure_profiles": [
+          {
+            "clock_mode": "operating_time",
+            "interruption_policy": "preempt_resume",
+            "name": "Spindle_Jam",
+            "pause_off_shift": true,
+            "ttf_dist": "constant",
+            "ttf_params": [
+              12.0
+            ],
+            "ttr_dist": "constant",
+            "ttr_params": [
+              7.0
+            ]
+          }
+        ],
+        "failure_rate": 0.001,
+        "intake_mode": "slot_order",
+        "item_layout": "multi_lane_grid",
+        "item_spacing_m": 0.14,
+        "mtbf": 3600.0,
+        "mttr": 120.0,
+        "output_entity_type": "",
+        "process_mode": "standard",
+        "servers": 1,
+        "service_time": {
+          "max": 3.0,
+          "min": 1.4,
+          "mode": 2.1,
+          "type": "triangular"
+        },
+        "service_time_by_type": {},
+        "shift_schedule_id": "",
+        "speed_factor": 1.0
+      },
+      "transform": {
+        "position": [
+          19.5,
+          6.8,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "visual": {
+        "custom_mesh_path": "assets/meshes/custom_cnc_robot.glb",
+        "mesh_rotation_deg": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "c_conv_zpa_flow_out_div_qc",
+      "source_element": "conv_zpa",
+      "source_port": "flow_out",
+      "target_element": "div_qc",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_div_qc_out_1_srv_robot_cnc",
+      "source_element": "div_qc",
+      "source_port": "out_1",
+      "target_element": "srv_robot_cnc",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_div_qc_out_2_srv_rework",
+      "source_element": "div_qc",
+      "source_port": "out_2",
+      "target_element": "srv_rework",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_q_infeed_flow_out_conv_zpa",
+      "source_element": "q_infeed",
+      "source_port": "flow_out",
+      "target_element": "conv_zpa",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_src_infeed_flow_out_q_infeed",
+      "source_element": "src_infeed",
+      "source_port": "flow_out",
+      "target_element": "q_infeed",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    },
+    {
+      "id": "c_srv_rework_flow_out_snk_ship",
+      "source_element": "srv_rework",
+      "source_port": "flow_out",
+      "target_element": "snk_ship",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 2
+    },
+    {
+      "id": "c_srv_robot_cnc_flow_out_snk_ship",
+      "source_element": "srv_robot_cnc",
+      "source_port": "flow_out",
+      "target_element": "snk_ship",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "enabled": true,
+      "ordering": 1
+    }
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "validation_metadata": {
+    "diagnostic_count": 0,
+    "diagnostics": [],
+    "is_valid": true,
+    "last_validated_at": "2027-01-01T09:11:13Z",
+    "validator_version": "1.0.0"
+  }
+}

@@ -1,0 +1,749 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "id": "job_shop_routing_sequences_showcase",
+    "name": "Zero-Code Multi-Product Job Shop (Routing Sequences & Weibull/LogNormal)",
+    "author": "Hermes",
+    "description": "Zero-script multi-product job shop using weighted entity_type_mix, top-level routing_sequences with re-entrant per-step cycle-time overrides, Weibull/LogNormal/Gamma distributions, upgraded 0.8x speed CNC, and per-sink/per-type exit KPIs."
+  },
+  "simulation": {
+    "mode": "des_only",
+    "time_unit": "seconds",
+    "warmup_time": 60.0,
+    "max_duration": 3600.0,
+    "end_time": 3600.0,
+    "random_seed": 42
+  },
+  "abm_config": {
+    "enabled": false,
+    "model_name": "TTC",
+    "tactical_model": "ML_ECM_IRM",
+    "parameters": {},
+    "pedestrian_profiles": []
+  },
+  "spatial": {
+    "levels": [
+      {
+        "id": "level_ground",
+        "name": "Ground Floor",
+        "elevation": 0.0,
+        "default_height": 4.5,
+        "visible": true
+      }
+    ],
+    "bounds": [
+      -5.0,
+      -5.0,
+      0.0,
+      35.0,
+      20.0,
+      8.0
+    ]
+  },
+  "entity_types": [
+    {
+      "id": "part_housing",
+      "name": "Cast Housing",
+      "role": "part",
+      "visual": {
+        "shape": "crate",
+        "dimensions": [
+          0.45,
+          0.38,
+          0.3
+        ],
+        "color": "#0284c7",
+        "material_style": "painted_metal",
+        "edge_outline": true
+      },
+      "physics": {
+        "weight_kg": 4.2,
+        "conveyor_pitch_m": 0.55,
+        "stackable": true
+      },
+      "default_attributes": {}
+    },
+    {
+      "id": "part_shaft",
+      "name": "Precision Shaft",
+      "role": "part",
+      "visual": {
+        "shape": "cylinder",
+        "dimensions": [
+          0.32,
+          0.32,
+          0.42
+        ],
+        "color": "#f59e0b",
+        "material_style": "brushed_steel",
+        "edge_outline": true
+      },
+      "physics": {
+        "weight_kg": 2.6,
+        "conveyor_pitch_m": 0.45,
+        "stackable": false
+      },
+      "default_attributes": {}
+    }
+  ],
+  "routing_sequences": {
+    "seq_housing": [
+      {
+        "station": "srv_lathe",
+        "service_time": {
+          "type": "weibull",
+          "shape": 2.4,
+          "scale": 4.8
+        }
+      },
+      {
+        "station": "srv_cnc",
+        "service_time": {
+          "type": "lognormal",
+          "mean": 5.2,
+          "std": 1.1
+        }
+      },
+      {
+        "station": "srv_qc",
+        "service_time": {
+          "type": "gamma",
+          "shape": 3.0,
+          "scale": 0.9
+        }
+      },
+      {
+        "station": "sink_housing"
+      }
+    ],
+    "seq_shaft": [
+      {
+        "station": "srv_cnc",
+        "service_time": {
+          "type": "lognormal",
+          "mean": 4.0,
+          "std": 0.8
+        }
+      },
+      {
+        "station": "srv_lathe",
+        "service_time": {
+          "type": "weibull",
+          "shape": 3.0,
+          "scale": 3.6
+        }
+      },
+      {
+        "station": "srv_cnc",
+        "service_time": {
+          "type": "triangular",
+          "min": 2.0,
+          "mode": 2.8,
+          "max": 3.8
+        }
+      },
+      {
+        "station": "srv_qc",
+        "service_time": {
+          "type": "gamma",
+          "shape": 2.5,
+          "scale": 0.8
+        }
+      },
+      {
+        "station": "sink_shaft"
+      }
+    ]
+  },
+  "elements": [
+    {
+      "id": "src_orders",
+      "name": "Order Release (60/40 Mix)",
+      "kind": "source",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          2.0,
+          8.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          2.0,
+          1.6
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.6
+      },
+      "editor": {
+        "graph_position": [
+          40.0,
+          160.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {
+        "interarrival_time": {
+          "type": "exponential",
+          "mean": 4.5
+        },
+        "entities_per_arrival": 1,
+        "entity_type": "part_housing",
+        "entity_type_mix": [
+          {
+            "type": "part_housing",
+            "weight": 0.6,
+            "routing_sequence": "seq_housing"
+          },
+          {
+            "type": "part_shaft",
+            "weight": 0.4,
+            "routing_sequence": "seq_shaft"
+          }
+        ]
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#0ea5e9"
+      }
+    },
+    {
+      "id": "div_entry",
+      "name": "Sequence Entry Router",
+      "kind": "diverter",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          7.0,
+          8.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          1.8,
+          1.8,
+          1.1
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.1
+      },
+      "editor": {
+        "graph_position": [
+          140.0,
+          160.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {
+        "routing_strategy": "by_sequence",
+        "switch_time_sec": 0.0,
+        "blocked_behavior": "block_upstream"
+      },
+      "input_ports": [
+        {
+          "id": "in_flow",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "In Flow"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "out_1",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Out 1"
+        },
+        {
+          "id": "out_2",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Out 2"
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true
+      }
+    },
+    {
+      "id": "srv_lathe",
+      "name": "Cell 1: Turning Lathe",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          13.5,
+          4.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          3.0,
+          2.2,
+          1.9
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.9
+      },
+      "editor": {
+        "graph_position": [
+          270.0,
+          80.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {
+        "servers": 2,
+        "capacity": 40,
+        "speed_factor": 1.0,
+        "service_time": {
+          "type": "weibull",
+          "shape": 2.4,
+          "scale": 4.8
+        },
+        "routing_rule": "by_sequence"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "cnc_enclosure",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#2563eb"
+      }
+    },
+    {
+      "id": "srv_cnc",
+      "name": "Cell 2: Upgraded CNC (0.8x)",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          13.5,
+          12.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          3.2,
+          2.4,
+          2.0
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 2.0
+      },
+      "editor": {
+        "graph_position": [
+          270.0,
+          240.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {
+        "servers": 2,
+        "capacity": 40,
+        "speed_factor": 0.8,
+        "service_time": {
+          "type": "lognormal",
+          "mean": 4.6,
+          "std": 1.0
+        },
+        "routing_rule": "by_sequence"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "cnc_enclosure",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#f59e0b"
+      }
+    },
+    {
+      "id": "srv_qc",
+      "name": "Cell 3: CMM Inspection",
+      "kind": "server",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          21.5,
+          8.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.8,
+          2.2,
+          1.8
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.8
+      },
+      "editor": {
+        "graph_position": [
+          430.0,
+          160.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {
+        "servers": 1,
+        "capacity": 40,
+        "speed_factor": 1.0,
+        "service_time": {
+          "type": "gamma",
+          "shape": 3.0,
+          "scale": 0.9
+        },
+        "routing_rule": "by_sequence"
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#10b981"
+      }
+    },
+    {
+      "id": "sink_housing",
+      "name": "Housings Shipped",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          28.0,
+          5.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          2.0,
+          1.5
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.5
+      },
+      "editor": {
+        "graph_position": [
+          560.0,
+          100.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {},
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#0284c7"
+      }
+    },
+    {
+      "id": "sink_shaft",
+      "name": "Shafts Shipped",
+      "kind": "sink",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          28.0,
+          11.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          2.0,
+          1.5
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 1.5
+      },
+      "editor": {
+        "graph_position": [
+          560.0,
+          220.0
+        ],
+        "collapsed": false,
+        "notes": ""
+      },
+      "properties": {},
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": [],
+      "visual": {
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "accent_color": "#f59e0b"
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "c_src_div",
+      "source_element": "src_orders",
+      "source_port": "flow_out",
+      "target_element": "div_entry",
+      "target_port": "in_flow",
+      "link_type": "flow",
+      "latency": 1.0
+    },
+    {
+      "id": "c_div_lathe",
+      "source_element": "div_entry",
+      "source_port": "out_1",
+      "target_element": "srv_lathe",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 1.5
+    },
+    {
+      "id": "c_div_cnc",
+      "source_element": "div_entry",
+      "source_port": "out_2",
+      "target_element": "srv_cnc",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 1.5
+    },
+    {
+      "id": "c_lathe_cnc",
+      "source_element": "srv_lathe",
+      "source_port": "flow_out",
+      "target_element": "srv_cnc",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 2.0
+    },
+    {
+      "id": "c_cnc_lathe",
+      "source_element": "srv_cnc",
+      "source_port": "flow_out",
+      "target_element": "srv_lathe",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 2.0
+    },
+    {
+      "id": "c_cnc_qc",
+      "source_element": "srv_cnc",
+      "source_port": "flow_out",
+      "target_element": "srv_qc",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 1.5
+    },
+    {
+      "id": "c_qc_h",
+      "source_element": "srv_qc",
+      "source_port": "flow_out",
+      "target_element": "sink_housing",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 1.0
+    },
+    {
+      "id": "c_qc_s",
+      "source_element": "srv_qc",
+      "source_port": "flow_out",
+      "target_element": "sink_shaft",
+      "target_port": "flow_in",
+      "link_type": "flow",
+      "latency": 1.0
+    }
+  ],
+  "subgraphs": [],
+  "overlays": [],
+  "scripts": [],
+  "model_hooks": {}
+}

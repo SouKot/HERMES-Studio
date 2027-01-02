@@ -1,7 +1,7 @@
 # AI Co-Pilot & MCP Bridge
 
-!!! info "Beta Preview"
-    The built-in MCP server and Live Studio Bridge are currently in **Beta Preview**. Protocol contracts, schema validation, Safe-Mode script sandboxing, and live Studio sync are covered by automated test suites and verified end-to-end with **Antigravity**, while broader multi-client and complex benchmark testing (**Claude Desktop**, **Claude Code**, **OpenAI Codex**, and **Cursor**) is actively underway for `v0.3.0-beta`. If you hit client-specific issues or edge cases, please report them on [GitHub Issues](https://github.com/SouKot/HERMES-Studio/issues).
+!!! success "Verified Benchmark & Security Graduation"
+    The built-in MCP server and Live Studio Bridge are **fully verified** across six published discrete-event textbook benchmarks (Arena, Simio, Law, Bozer–White AS/RS, Egbelu–Tanchoco AGVs, Roser shifting bottleneck, and SMT2020 semiconductor fab), eight evaluation workflows (one-shot synthesis, multi-turn compositional editing, broken-model debugging, paired CRN what-if comparisons, visual layout QA, Safe-Mode script boundaries, live-vs-batch parity, and live undo/redo + human-edit sync), blind zero-context AI testing, and `5,700+` adversarial security assertions. See [DES Verification](../verification/des-verification.md) for full cross-simulator tables.
 
 HERMES Studio ships with a built-in **Model Context Protocol (MCP)** server directly inside the `hermes` executable (`hermes.exe` on Windows). Connect **Antigravity**, **Claude Desktop**, **Claude Code**, **OpenAI Codex**, or **Cursor** over local `stdio` JSON-RPC 2.0 to build, validate, simulate, and compare discrete-event, material-handling, and pedestrian crowd models in natural language with zero Python or Node runtime dependencies.
 
@@ -136,24 +136,24 @@ Replace the binary path and workspace directory with your local installation pat
 
 When attached to a running HERMES Studio window:
 
-- **1-Step Atomic Undo (`Ctrl+Z`):** Every AI `model_patch` or `model_auto_layout` call is recorded as a single undoable transaction. Press `Ctrl+Z` (or click **Undo** on the bottom-right **AI Activity Toast**) to revert the entire AI batch cleanly.
+- **1-Step Atomic Undo (`Ctrl+Z`) & Bidirectional Sync:** Every AI `model_patch` or `model_auto_layout` call is recorded as a single undoable transaction, and the MCP session automatically pulls the latest live canvas state from HERMES Studio after `undo` or whenever you edit a parameter manually in the GUI—so human edits are never overwritten between AI turns.
 - **Visual Highlighting & Inspect:** Newly added or modified blocks pulse briefly on the 2D canvas. Click **Inspect** on the activity toast to focus and select the edited element immediately.
 - **Review Before Apply Mode:** Switch **Studio Edit Mode** to **Review Before Apply** to stage every incoming AI edit in a review queue (`MCP: Review (N)`) with explicit **Approve & Apply** and **Reject** controls before your active canvas changes.
-- **Viewport Visual Feedback:** Assistants can call `studio_control` (`switch_view`, `focus_element`, `frame_all`, `play`, `pause`, `reset`, `step`, `set_speed`, `undo`) and `studio_capture_view` to inspect rendered 2D/3D PNG snapshots when verifying spatial layouts.
+- **Viewport Visual Feedback & Overlay Controls:** Assistants can call `studio_control` (`switch_view`, `focus_element`, `frame_all`, `play`, `pause`, `reset`, `step`, `set_speed`, `undo`, `redo`, `set_crowd_heatmap`, `set_crowd_color_lens`, `set_grid_snap`) and `studio_capture_view` to inspect rendered 2D/3D PNG snapshots when verifying spatial layouts.
 
 ---
 
 ## Available MCP Tools & Resources
 
-HERMES Studio exposes **17 structured tools** and **3 read-only reference resources** over MCP.
+HERMES Studio exposes **18 structured tools** and **3 read-only reference resources** over MCP (including `cad_import` for workspace-jailed 2D ASCII `.dxf` floorplan import and calibrated blueprint underlays).
 
 ### Resources
 
 | URI | Description |
 | :--- | :--- |
-| `hermes://catalog/components` | Complete schema of all 29 GUI-supported components, ports, properties, and defaults. |
-| `hermes://api/hermes_api` | Reference summary of all 310 `HermesAPI` scripting helpers available in Script Studio. |
-| `hermes://examples/index` | Index of built-in starter and verification example models available in your active edition. |
+| `hermes://catalog/components` | Complete schema of all 31 GUI-supported components (including `waiting_zone`, `snake_queue`, and custom Appearance / rotation schemas), ports, properties, distributions, routing sequences, crowd `flow_graphs_schema`, and defaults. |
+| `hermes://catalog/script-api` | Reference summary of all 357 `HermesAPI` scripting helpers available in Script Studio. |
+| `hermes://examples` | Index of built-in starter and verification example models available in your active edition. |
 
 ### Tools
 
@@ -165,7 +165,8 @@ HERMES Studio exposes **17 structured tools** and **3 read-only reference resour
 | **Discovery** | `get_script_api` | Search `HermesAPI` helper signatures, descriptions, and domains. |
 | **Authoring** | `model_load` | Start a blank model, load a built-in example, or open a workspace `.hermes`/`.json` file. |
 | **Authoring** | `model_inspect` | Inspect scene metadata, element summary, connections, scripts, or detailed element properties. |
-| **Authoring** | `model_patch` | Atomically add, update, or remove elements, ports, connections, levels, and simulation settings (rolls back cleanly on any validation error). |
+| **Authoring** | `model_patch` | Atomically add, update, or remove elements (including rotated crowd blocks), dynamic multi-branch ports, connections (including transfer `latency` and `transport` bindings), entity types, routing sequences, crowd/hybrid `flow_graphs` (`set_flow_graphs` / `upsert_flow_graphs` / `remove_flow_graphs` with automatic Flow Canvas layout), levels, and simulation settings (rolls back cleanly on any validation error). |
+| **Authoring** | `cad_import` | Inspect or import 2D ASCII `.dxf` floorplans into walls, walkable rooms, exits, gates, and CAD zones, or attach/clear calibrated 2D blueprint image underlays (strict workspace path jail). |
 | **Authoring** | `model_auto_layout` | Arrange a model cleanly using DAG topological layering without overlapping footprints. |
 | **Authoring** | `model_validate` | Run full graph, port, property, and compiler diagnostics with actionable fix hints. |
 | **Authoring** | `model_save` | Save the active model as `.hermes` or `.json` inside the jailed workspace directory. |
@@ -174,7 +175,7 @@ HERMES Studio exposes **17 structured tools** and **3 read-only reference resour
 | **Simulation** | `sim_replications` | Run $N$ independent replications with Student-$t$ confidence intervals. Defaults to Interactive Studio Mode when attached (opens Replication Runner before start with live progress and Stop button), or pass `execution_mode="fast"` for pure batch execution. |
 | **Simulation** | `sim_compare_scenarios` | Compare Baseline against patched candidate scenarios using Common Random Numbers (CRN) and paired confidence intervals. |
 | **Optimization** | `sim_optimize` | Run multi-objective parameter or topology optimization (**Requires HERMES Pro**; returns `ENTITLEMENT_DENIED` on Community Edition). |
-| **Live Studio** | `studio_control` | Switch 2D/3D/Flow views, frame or focus elements, control playback, trigger undo, or open Studio panels (`open_replications`, `open_charts`, `open_bottleneck_chart`). |
+| **Live Studio** | `studio_control` | Switch 2D/3D/Flow views, frame or focus elements, control playback, trigger `undo` / `redo`, toggle live crowd floor heatmaps (`set_crowd_heatmap`), collective pedestrian color lenses (`set_crowd_color_lens`), and 2D/3D grid snap (`set_grid_snap`), or open Studio panels (`open_replications`, `open_charts`, `open_bottleneck_chart`). |
 | **Live Studio** | `studio_capture_view` | Capture a resized PNG snapshot of the active 2D or 3D Studio viewport. |
 
 !!! warning "Experimental Preview: 3D Fire & Smoke CFD"
@@ -192,7 +193,7 @@ The MCP bridge is engineered with defense-in-depth so external AI clients cannot
    - **`disabled`:** Declarative modeling only. All `script_edit` writes and hook modifications are blocked.
    - **`safe_auto`:** Enables autonomous execution of AI-authored scripts strictly inside hardened **AST Safe Mode** with a **Reflection Firewall** and **cooperative AST loop-fuel injection** (infinite loops and try/catch fuel-swallowing attempts abort automatically within the configured step and wall-clock budget). The interactive REPL (`eval_repl`) is permanently disabled over MCP.
 3. **Loopback-Only Live Studio Bridge:** The local Studio bridge binds exclusively to `127.0.0.1`, requires a fresh ephemeral 256-bit bearer token stored with `0600` file permissions (removed on disable or shutdown), and blocks browser cross-origin (`Origin`) and DNS-rebinding (`Host`) requests with HTTP `403`.
-4. **Resource Caps & License Parity:** Payload sizes (`5 MiB`), element counts (`500`), simulated duration (`86,400 s`), and replication counts (`100`) are strictly bounded. `hermes --mcp` enforces the same offline cryptographic license check as GUI launches.
+4. **Resource Caps & License Parity:** Payload sizes (`5 MiB`), element counts (`500`), simulated horizon (`365 days` / `31,536,000 s`, guarded by strict `60 s` wall-clock and loop-fuel budgets), and replication counts (`100`) are strictly bounded. `hermes --mcp` enforces the same offline cryptographic license check as GUI launches.
 
 ---
 

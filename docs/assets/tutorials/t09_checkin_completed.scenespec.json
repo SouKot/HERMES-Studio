@@ -1,0 +1,1017 @@
+{
+  "spec_version": "1.0.0",
+  "scene": {
+    "author": "Hermes",
+    "id": "checkin_service_bank_showcase",
+    "name": "Airport Check-In Bank: Parallel Serpentine Queues & Heatmaps"
+  },
+  "simulation": {
+    "duration": 240.0,
+    "end_time": 240.0,
+    "max_duration": 3600.0,
+    "mode": "hybrid",
+    "random_seed": 42,
+    "seed": 42,
+    "time_unit": "seconds",
+    "warmup_time": 0.0
+  },
+  "abm_config": {
+    "enabled": true,
+    "model_name": "TTC",
+    "parameters": {},
+    "pedestrian_profiles": [],
+    "tactical_model": "ML_ECM_IRM"
+  },
+  "spatial": {
+    "bounds": [
+      -20.0,
+      -20.0,
+      0.0,
+      60.0,
+      40.0,
+      10.0
+    ],
+    "coordinate_system": "right_handed_z_up",
+    "length_unit": "meters",
+    "levels": [
+      {
+        "default_height": 4.5,
+        "elevation": 0.0,
+        "id": "level_ground",
+        "name": "Ground Floor",
+        "visible": true
+      }
+    ],
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "entity_types": [],
+  "elements": [
+    {
+      "id": "hall_checkin",
+      "kind": "walkable_room",
+      "name": "Check-In Concourse Hall",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "polygon",
+        "dimensions": [
+          34.0,
+          18.0,
+          0.1
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0,
+        "vertices": [
+          [
+            0.0,
+            0.0
+          ],
+          [
+            34.0,
+            0.0
+          ],
+          [
+            34.0,
+            18.0
+          ],
+          [
+            0.0,
+            18.0
+          ]
+        ]
+      },
+      "properties": {
+        "navmesh_enabled": true,
+        "zone_mode": "free_flow",
+        "interior_mode": "roam_wander",
+        "speed_factor": 1.0
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [
+        {
+          "id": "density",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Area Density"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "sp_arrivals",
+      "kind": "crowd_spawner",
+      "name": "Passenger Arrivals",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          1.5,
+          7.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          3.0,
+          0.2
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "agent_count": 36,
+        "spawn_rate": 0.85,
+        "spawn_distribution": "poisson",
+        "initial_speed": 1.34,
+        "radius": 0.22,
+        "height": 1.74,
+        "representation": "capsule",
+        "color": "(0.2039, 0.5961, 0.8588, 1.0)",
+        "visor_color": "(0.0667, 0.0941, 0.1529, 1.0)",
+        "flow_id": "flow_checkin_bank"
+      },
+      "input_ports": [],
+      "output_ports": [
+        {
+          "id": "crowd_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Crowd Stream"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "spawned_count",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Spawned Total"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "sq_lane_a",
+      "kind": "snake_queue",
+      "name": "South Check-In Queue (+12 deg)",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          7.0,
+          2.6,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          12.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          7.5,
+          4.4,
+          1.1
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "num_lanes": 3,
+        "lane_width_m": 1.45,
+        "headway_m": 0.85,
+        "entry_side": "west",
+        "generate_barrier_walls": true,
+        "head_dispatch_mode": "first_free_server",
+        "balk_length_limit": 0,
+        "renege_patience_s": 0.0,
+        "overflow_mode": "tail_spillback",
+        "belt_color": "#dc2626",
+        "post_color": "#475569",
+        "pad_color": "#0891b2",
+        "belt_height_m": 0.86
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Crowd In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Pooled Head Out (1-to-M)"
+        },
+        {
+          "id": "balk_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Balk / Renege Out"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "queue_length",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Queue Length"
+        },
+        {
+          "id": "geom_capacity",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Geometric Capacity"
+        },
+        {
+          "id": "mean_wait_s",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Mean Wait (s)"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "sq_lane_b",
+      "kind": "snake_queue",
+      "name": "North Check-In Queue (-12 deg)",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          7.0,
+          11.2,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          -12.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          7.5,
+          4.4,
+          1.1
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "num_lanes": 3,
+        "lane_width_m": 1.45,
+        "headway_m": 0.85,
+        "entry_side": "west",
+        "generate_barrier_walls": true,
+        "head_dispatch_mode": "first_free_server",
+        "balk_length_limit": 0,
+        "renege_patience_s": 0.0,
+        "overflow_mode": "tail_spillback",
+        "belt_color": "#0284c7",
+        "post_color": "#475569",
+        "pad_color": "#0369a1",
+        "belt_height_m": 0.86
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Crowd In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Pooled Head Out (1-to-M)"
+        },
+        {
+          "id": "balk_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Balk / Renege Out"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "queue_length",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Queue Length"
+        },
+        {
+          "id": "geom_capacity",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Geometric Capacity"
+        },
+        {
+          "id": "mean_wait_s",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Mean Wait (s)"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "srv_desk_1",
+      "kind": "server",
+      "name": "Check-In Desk 1",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          20.0,
+          3.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          1.8,
+          2.0,
+          1.4
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "num_servers": 1,
+        "service_time": {
+          "type": "triangular",
+          "min": 2.0,
+          "mode": 3.0,
+          "max": 4.2
+        },
+        "resource_requirements": [
+          {
+            "phase": "process",
+            "pool_id": "pool_checkin_agents",
+            "qty": 1,
+            "release_on_complete": true
+          }
+        ]
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "utilization",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Utilization"
+        },
+        {
+          "id": "state",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "State"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "srv_desk_2",
+      "kind": "server",
+      "name": "Check-In Desk 2",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          20.0,
+          8.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          1.8,
+          2.0,
+          1.4
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "num_servers": 1,
+        "service_time": {
+          "type": "triangular",
+          "min": 2.0,
+          "mode": 3.0,
+          "max": 4.2
+        },
+        "resource_requirements": [
+          {
+            "phase": "process",
+            "pool_id": "pool_checkin_agents",
+            "qty": 1,
+            "release_on_complete": true
+          }
+        ]
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "utilization",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Utilization"
+        },
+        {
+          "id": "state",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "State"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "srv_desk_3",
+      "kind": "server",
+      "name": "Check-In Desk 3",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          20.0,
+          12.5,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          1.8,
+          2.0,
+          1.4
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "num_servers": 1,
+        "service_time": {
+          "type": "triangular",
+          "min": 2.0,
+          "mode": 3.0,
+          "max": 4.2
+        },
+        "resource_requirements": [
+          {
+            "phase": "process",
+            "pool_id": "pool_checkin_agents",
+            "qty": 1,
+            "release_on_complete": true
+          }
+        ]
+      },
+      "input_ports": [
+        {
+          "id": "flow_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Flow In"
+        }
+      ],
+      "output_ports": [
+        {
+          "id": "flow_out",
+          "kind": "flow",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Flow Out"
+        }
+      ],
+      "metric_ports": [
+        {
+          "id": "utilization",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Utilization"
+        },
+        {
+          "id": "state",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "State"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "pool_checkin_agents",
+      "kind": "resource_pool",
+      "name": "Check-In Staff (2 Agents)",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          24.0,
+          8.0,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          2.0,
+          1.8,
+          1.2
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "capacity": 2,
+        "selection_rule": "least_utilized",
+        "home_behavior": "stay_at_last_station"
+      },
+      "input_ports": [],
+      "output_ports": [],
+      "metric_ports": [
+        {
+          "id": "utilization_pct",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Utilization %"
+        },
+        {
+          "id": "available",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Available Units"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    },
+    {
+      "id": "ex_concourse",
+      "kind": "exit_goal",
+      "name": "Airside Gate Exit",
+      "level_id": "level_ground",
+      "transform": {
+        "position": [
+          31.2,
+          7.6,
+          0.0
+        ],
+        "rotation": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "geometry": {
+        "shape": "box",
+        "dimensions": [
+          1.6,
+          2.8,
+          2.6
+        ],
+        "elevation_start": 0.0,
+        "elevation_end": 0.0
+      },
+      "properties": {
+        "door_width": 2.8,
+        "remove_on_exit": true
+      },
+      "input_ports": [
+        {
+          "id": "crowd_in",
+          "kind": "flow",
+          "direction": "input",
+          "cardinality": "many",
+          "name": "Crowd In"
+        }
+      ],
+      "output_ports": [],
+      "metric_ports": [
+        {
+          "id": "egress_flow",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Egress Rate"
+        },
+        {
+          "id": "exited_total",
+          "kind": "metric",
+          "direction": "output",
+          "cardinality": "many",
+          "name": "Exited Total"
+        }
+      ],
+      "visual": {
+        "preset_2d": "auto",
+        "preset_3d": "auto",
+        "shape_2d": "auto",
+        "show_agents_inside": true,
+        "show_mesh": true,
+        "show_state_indicator": true
+      }
+    }
+  ],
+  "connections": [],
+  "flow_graphs": [
+    {
+      "id": "flow_checkin_bank",
+      "name": "Check-In Bank Itinerary (Dynamic Parallel Queues -> 3 DES Desks)",
+      "nodes": [
+        {
+          "id": "fn_spawn",
+          "kind": "agent_source",
+          "name": "Passenger Arrivals",
+          "target_element_id": "sp_arrivals",
+          "graph_position": [
+            60.0,
+            220.0
+          ],
+          "properties": {}
+        },
+        {
+          "id": "fn_choose_q",
+          "kind": "agent_decide",
+          "name": "Choose Shortest Queue",
+          "target_element_id": "",
+          "graph_position": [
+            300.0,
+            220.0
+          ],
+          "properties": {
+            "decision_type": "shortest_queue"
+          }
+        },
+        {
+          "id": "fn_sq_a",
+          "kind": "agent_queue",
+          "name": "South Queue (+12 deg)",
+          "target_element_id": "sq_lane_a",
+          "graph_position": [
+            560.0,
+            100.0
+          ],
+          "properties": {}
+        },
+        {
+          "id": "fn_sq_b",
+          "kind": "agent_queue",
+          "name": "North Queue (-12 deg)",
+          "target_element_id": "sq_lane_b",
+          "graph_position": [
+            560.0,
+            340.0
+          ],
+          "properties": {}
+        },
+        {
+          "id": "fn_desk_1",
+          "kind": "agent_service",
+          "name": "Check-In Desk 1",
+          "target_element_id": "srv_desk_1",
+          "graph_position": [
+            860.0,
+            60.0
+          ],
+          "properties": {
+            "tolerance": 1.35
+          }
+        },
+        {
+          "id": "fn_desk_2",
+          "kind": "agent_service",
+          "name": "Check-In Desk 2",
+          "target_element_id": "srv_desk_2",
+          "graph_position": [
+            860.0,
+            220.0
+          ],
+          "properties": {
+            "tolerance": 1.35
+          }
+        },
+        {
+          "id": "fn_desk_3",
+          "kind": "agent_service",
+          "name": "Check-In Desk 3",
+          "target_element_id": "srv_desk_3",
+          "graph_position": [
+            860.0,
+            380.0
+          ],
+          "properties": {
+            "tolerance": 1.35
+          }
+        },
+        {
+          "id": "fn_exit",
+          "kind": "agent_sink",
+          "name": "Airside Gate Exit",
+          "target_element_id": "ex_concourse",
+          "graph_position": [
+            1160.0,
+            220.0
+          ],
+          "properties": {
+            "tolerance": 0.55
+          }
+        }
+      ],
+      "connections": [
+        {
+          "id": "fc_spawn_dec",
+          "source_node_id": "fn_spawn",
+          "target_node_id": "fn_choose_q",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_dec_sqa",
+          "source_node_id": "fn_choose_q",
+          "target_node_id": "fn_sq_a",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_dec_sqb",
+          "source_node_id": "fn_choose_q",
+          "target_node_id": "fn_sq_b",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqa_d1",
+          "source_node_id": "fn_sq_a",
+          "target_node_id": "fn_desk_1",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqa_d2",
+          "source_node_id": "fn_sq_a",
+          "target_node_id": "fn_desk_2",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqa_d3",
+          "source_node_id": "fn_sq_a",
+          "target_node_id": "fn_desk_3",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqb_d1",
+          "source_node_id": "fn_sq_b",
+          "target_node_id": "fn_desk_1",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqb_d2",
+          "source_node_id": "fn_sq_b",
+          "target_node_id": "fn_desk_2",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_sqb_d3",
+          "source_node_id": "fn_sq_b",
+          "target_node_id": "fn_desk_3",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_d1_ex",
+          "source_node_id": "fn_desk_1",
+          "target_node_id": "fn_exit",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_d2_ex",
+          "source_node_id": "fn_desk_2",
+          "target_node_id": "fn_exit",
+          "probability_weight": 1.0,
+          "port_index": 0
+        },
+        {
+          "id": "fc_d3_ex",
+          "source_node_id": "fn_desk_3",
+          "target_node_id": "fn_exit",
+          "probability_weight": 1.0,
+          "port_index": 0
+        }
+      ],
+      "scopes": []
+    }
+  ],
+  "subgraphs": [],
+  "overlays": []
+}

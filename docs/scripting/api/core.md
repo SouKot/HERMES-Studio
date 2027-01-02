@@ -1,6 +1,6 @@
 # Core Primitives (`:core`)
 
-<span class="hermes-badge hermes-badge--mature">Core · Foundation</span> **118 helpers**
+<span class="hermes-badge hermes-badge--mature">Core · Foundation</span> **120 helpers**
 
 Entity handles, ports, containment, dynamic attributes, clocks, RNG/CRN streams, globals, `SimTable` queries, telemetry counters, shared resources, and shift schedules.
 
@@ -1194,6 +1194,20 @@ rand_lognormal([ctx,] mu=0.0, sigma=1.0; stream=nothing) -> Float64
 s = rand_lognormal(1.2, 0.4)
 ```
 
+### `rand_lognormal_mean_std`
+
+Sample moment-matched LogNormal with given linear mean and standard deviation.
+
+```julia
+rand_lognormal_mean_std([ctx,] mean_val, std_val; stream=nothing) -> Float64
+```
+
+**Example:**
+
+```julia
+s = rand_lognormal_mean_std(4.0, 1.2)
+```
+
 ### `rand_normal`
 
 Sample Normal(mean_val, std_val).
@@ -1290,6 +1304,20 @@ rng_stream([ctx,] name) -> Xoshiro
 
 ```julia
 r = rng_stream(:triage)
+```
+
+### `sample_distribution`
+
+Sample from a SceneSpec named distribution dict (constant, exponential, uniform, normal, triangular, erlang, weibull, lognormal, gamma).
+
+```julia
+sample_distribution([ctx,] spec::AbstractDict; stream=nothing) -> Float64
+```
+
+**Example:**
+
+```julia
+s = sample_distribution(Dict("type" => "weibull", "shape" => 5.3, "scale" => 2.5))
 ```
 
 ### `sim_time`

@@ -38,6 +38,8 @@ nav = [
           "tutorials/06-kitting-qc-diverter-depalletizing.md",
           "tutorials/07-warehouse-racks-agv-forklifts-operators.md",
           "tutorials/08-project-folders-hooks-custom-kpis.md",
+          "tutorials/09-crowd-checkin-bank-heatmaps.md",
+          "tutorials/10-cad-dxf-blueprints-and-custom-glb.md",
           "tutorials/conveyor-labs.md",
         ]
       },
@@ -90,7 +92,7 @@ nav = [
         ]
       },
       {
-        "API Reference (310 Helpers)" = [
+        "API Reference (357 Helpers)" = [
           "scripting/api/index.md",
           "scripting/api/core.md",
           "scripting/api/des.md",

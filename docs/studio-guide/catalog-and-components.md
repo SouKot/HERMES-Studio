@@ -11,25 +11,25 @@ You can place any component using either workflow:
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Belt / Roller Conveyor** | `conveyor` | Supports `free_flow` (continuous travel), `accumulating` (zero-pressure accumulation / ZPA photo-eye zones), and `indexing` (periodic step pulses). Enforces strict outlet-blocked and upstream-jam clamping with zero item loss or silent overrun. |
-| **Storage Rack** | `storage_rack` | 3D multi-bay, multi-level, single-deep or double-deep rack (`bays`, `levels`, `depth`) supporting `fifo`, `lifo`, `by_sku_zone` (ABC slotting), and `nearest_empty` putaway/retrieval policies plus `min_dwell_sec`. |
-| **Path Network** | `path_network` | Directed 1-way (`1W`) and 2-way (`2W`) floor guidepath graph (`Dijkstra` / `A*` shortest path, Connectivity Matrix, entity access-face docking, live node blocking/unblocking, and control areas). |
+| **Belt / Roller Conveyor** | `conveyor` | Supports `free_flow` (continuous travel), `accumulating` (zero-pressure accumulation / ZPA photo-eye zones), and `indexing` (periodic step pulses). Renders a live speed-synced scrolling belt texture that pauses and tints when blocked or held, plus GPU-instanced ZPA photo-eye zone lights (`Auto` / `Always On` / `Off`), enforcing strict outlet-blocked and upstream-jam clamping with zero item loss or silent overrun. |
+| **Storage Rack** | `storage_rack` | 3D multi-bay, multi-level, single-deep or double-deep rack (`bays`, `levels`, `depth`) with selectable industrial 3D presets (`selective_rack`, `double_deep_rack`, `cantilever_rack`) supporting `fifo`, `lifo`, `by_sku_zone` (ABC slotting), and `nearest_empty` putaway/retrieval policies plus `min_dwell_sec`. |
+| **Path Network** | `path_network` | Directed 1-way (`1W`) and 2-way (`2W`) floor guidepath graph (`Dijkstra` / `A*` shortest path, Connectivity Matrix, entity access-face docking, live node blocking/unblocking, and live GPU-instanced control-area occupancy glow). |
 | **Transporter / AGV Fleet** | `transporter` | Fixed-path material handling vehicles in two modes: **`:automatic`** (autonomous AGVs/AMRs with optional battery/charging) and **`:manual`** (forklifts/tuggers seizing licensed drivers from a linked `resource_pool`). |
 
 ## 2. Storage & Queues
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Queue / Staging Buffer** | `queue` | Finite or infinite buffer capacity with 6 dispatch disciplines (`FIFO`, `LIFO`, `Priority`, `EDD`, `SPT`, and `Custom` comparator hook) plus configurable 2D/3D visual layouts (`Line`, `Multi-Lane Grid`, `Stack`), `Max Visual Layers`, item spacing, and `+N` overflow badges. |
+| **Queue / Staging Buffer** | `queue` | Finite or infinite buffer capacity with 6 dispatch disciplines (`FIFO`, `LIFO`, `Priority`, `EDD`, `SPT`, and `Custom` comparator hook), configurable 2D/3D visual layouts (`Line`, `Multi-Lane Grid`, `Stack`), `Max Visual Layers`, item spacing, `+N` overflow badges, and a live proportional color-coded fill gauge bar in 3D. |
 
 ## 3. Processing & Flow Control
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$) with 7-state tracking (`Working`, `Setup`, `Wait Resource`, `Starved`, `Blocked`, `Failed`, `Off-Shift`). Supports generalized failure profiles (`operating_time`, `calendar_time`, `cycle_count`), `preempt_resume`, sequence-dependent changeover matrices, `resource_pool` operator assignments, and optional `output_entity_type` part transformation on completion. |
+| **Server / Assembly Station** | `server` | Multi-server parallel processing ($c \ge 1$) with live 7-state Andon beacon towers and status rims (`Working`, `Setup`, `Wait Resource`, `Starved`, `Blocked`, `Failed`, `Off-Shift`). Supports generalized failure profiles (`operating_time`, `calendar_time`, `cycle_count`), `preempt_resume`, sequence-dependent changeover matrices, per-part-type processing overrides (`service_time_by_type`), machine `speed_factor` scaling, `first_available` / `by_sequence` routing, `resource_pool` operator assignments, and optional `output_entity_type` part transformation on completion. |
 | **Combiner (Pack / Join / Batch)** | `combiner` | Multi-port assembly/palletizing station joining a carrier (e.g. empty pallet) with BOM quantities of components (`pack`, `join`, `batch`), automatic 3D carrier volume/weight packing (`auto_from_volume`), `output_entity_type` assignment, and attribute merge rules (`sum`, `max`, `concat`). |
 | **Separator (Unpack / Dismantle)** | `separator` | Splits packed carriers or batches back into original child entities (`unpack`) or copies (`split`), preserving child SKUs and attributes cleanly. |
-| **Diverter (Branch & Sorter)** | `diverter` | High-speed multi-branch sorter supporting `probabilistic` weights, `round_robin`, `shortest_queue`, `lowest_utilization`, `most_free_capacity`, `sequence_pattern`, `by_priority`, and visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `contains`) with `block_upstream`, `reroute_open`, or `overflow_port` handling and optional `switch_time_sec`. |
+| **Diverter (Branch & Sorter)** | `diverter` | High-speed multi-branch sorter (`popup_wheel_sorter`, animated `swing_arm_diverter` with active output-port LEDs, or `logical_node`) supporting `probabilistic` weights, `round_robin`, `shortest_queue`, `lowest_utilization`, `most_free_capacity`, `first_available`, `by_sequence`, `sequence_pattern`, `by_priority`, and visual `attribute_rules` (`==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `contains`) with `block_upstream`, `reroute_open`, or `overflow_port` handling and optional `switch_time_sec`. |
 
 ### Queue vs. Diverter (and When *Not* to Use a Queue `on_exit` Hook) {#queue-vs-diverter}
 
@@ -128,7 +128,7 @@ The mental model is simple:
 
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
-| **Source / Infeed** | `source` | Entity generator supporting deterministic, exponential, Erlang, normal, triangular, and time-varying NHPP arrival patterns, batch arrivals, `entity_type` blueprint binding, initial attributes, and max-entity caps. |
+| **Source / Infeed** | `source` | Entity generator supporting deterministic, exponential, Erlang, Weibull, LogNormal, Gamma, normal, triangular, and time-varying NHPP arrival patterns, batch arrivals (`entities_per_arrival`), weighted multi-part arrival mixes (`entity_type_mix`), `entity_type` blueprint binding, initial attributes, and max-entity caps. |
 | **Sink / Discharge** | `sink` | Terminal entity collector recording throughput, sojourn cycle time, and custom `on_entry` metrics/invariants. |
 
 ## 6. Crowd & Pedestrian
@@ -136,8 +136,10 @@ The mental model is simple:
 | Component | `kind` | Key Modes & Notes |
 | :--- | :--- | :--- |
 | **Crowd Spawner** | `crowd_spawner` | Continuous pedestrian agent generator supporting `constant`, `poisson`, and `burst` (flight-wave) arrivals plus weighted `pedestrian_profiles` (walking speed, body radius, archetype, luggage). |
-| **Exit Goal / Doorway** | `exit_goal` | Destination waypoint / egress target tracking arrival counts, clearance times, and doorway hydrographs. |
-| **Walkable Concourse / Room** | `walkable_room` | Polygonal or rectangular navigable floor domain (edit polygon vertices in 2D via **Edit Polygon**) assigned to a floor elevation. |
+| **Exit Goal / Doorway** | `exit_goal` | Destination waypoint / egress target tracking arrival counts, clearance times, and live doorway hydrographs (`ped/s` and specific flow $J_s = J / b$). |
+| **Walkable Concourse / Room** | `walkable_room` | Polygonal or rectangular navigable floor domain (edit polygon vertices in 2D via **Edit Polygon** or import directly from 2D `.dxf` floorplans) with live occupancy and Fruin Level of Service (LOS A–F) telemetry. |
+| **Waiting Zone / Lounge** | `waiting_zone` | First-class pedestrian seating, lounge, or holding area supporting 4 placement modes (`seating_slots`, `free_spread`, `roam_wander`, `standby_perimeter`), 4 composable release triggers (`dwell_time`, `batch_size`, `signal_or_gate`, `scheduled_interval`), capacity/overflow policies, and real-time Fruin LOS A–F telemetry. |
+| **Snake Queue (Serpentine)** | `snake_queue` | Parametric serpentine / Tensabarrier queue automatically generating physical stanchion divider walls, GPU-instanced 3D posts & belt ribbons, strict FIFO arc-length spacing, 1-to-M pooled head dispatch across multiple downstream counters/kiosks, and optional balking/reneging. |
 | **Vertical Connector** | `vertical_connector` | Multi-floor circulation (`Stairs`, `Elevator`, `Escalator`) linking crowd movement seamlessly across vertical `Elev Z` levels. |
 | **Obstacle Barrier / Pillar** | `obstacle_wall` | Solid wall or structural pillar constraining pedestrian navigation; supports a `passable` flag for retractable stanchions or openable partitions. |
 
@@ -178,7 +180,7 @@ See the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix)
 ## 11. Fire & Fluid Dynamics *(Experimental Preview)*
 
 !!! warning "Experimental Preview: Not Certified for Regulatory Fire Engineering Sign-Off"
-    The components below run on CPU/preview kernels in Community Beta `v0.2.1-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for a future `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
+    The components below run on CPU/preview kernels in Community Beta `v0.3.0-beta` for interactive learning and coupled smoke-egress experimentation. Full NIST FDS 6.11.1 open V&V parity is scheduled for a future `v0.5+` release. See the [Verification & Accuracy Hub](../verification/index.md), the [Three-Domain Coupling Matrix](../verification/index.md#coupling-matrix), and [Weak 2-Way Crowd–Fluid Coupling & Pitfalls](../verification/experimental-fire-scope.md#weak-two-way-coupling).
 
 | Component | `kind` | Purpose |
 | :--- | :--- | :--- |

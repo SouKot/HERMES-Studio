@@ -12,10 +12,16 @@ Connecting components on the 2D canvas or Flow graph creates typed routing links
 
 ## 2. The Flow Graph Editor (`Flow` View)
 
-Switch to **`Flow`** in the top view bar to design pedestrian or hybrid state-machine workflows explicitly:
+Switch to **`Flow`** in the top view bar to design pedestrian or coupled Crowd + DES macro itineraries while keeping your 2D/3D architectural floorplan wire-free:
 
-- **Flow Scopes & Nodes:** Place Flow Nodes (process stages, delays, splits, decision forks) inside **Flow Scopes** (domain isolation boundaries matching `IRFlowScope`).
-- **Guards & Actions:** Attach boolean guard expressions (for example, queue occupancy thresholds or entity attributes) or `HermesAPI` action snippets to transitions cleanly separated from 2D/3D spatial transforms.
+- **Flow Node Types:** Build itineraries cleanly using **`Agent Source`** (`agent_source`), **`Navigate`** (`agent_navigate`), **`Agent Queue`** (`agent_queue`, bound to a `snake_queue`), **`Agent Wait`** (`agent_wait`, bound to a `waiting_zone`), **`Agent Service`** (`agent_service`, bound to a DES `server` or `hybrid_gate`), **`Decision`** (`agent_decide`), and **`Agent Sink`** (`agent_sink`, bound to an `exit_goal`).
+- **Dynamic Decision Branching (`agent_decide`):** Choose declarative branching policies right in the Flow Inspector without writing scripts:
+  - **`shortest_queue`:** Routes arriving pedestrians to the branch with the fewest waiting + en-route pedestrians (ideal for parallel serpentine check-in or security lanes).
+  - **`least_density`:** Balances branches by occupancy per unit capacity/area.
+  - **`round_robin`**, **`probabilistic`** (weighted), and **`conditional`** (declarative guards such as `is_vip`, `has_checked_luggage`, `carry_on_only`, or `time_pressure >= 0.7`).
+- **Turnkey Pooled Crowd → DES Staffing:** Connect one or more `Agent Queue` nodes into a bank of DES `Server` desks sharing a `Resource Pool` of staff operators. Head-of-line pedestrians dispatch fairly across competing queues whenever both a desk and a pooled operator are free, recording full 7-state DES server and operator utilization automatically.
+- **Flow Scopes & Guards:** Group stages inside **Flow Scopes** (`IRFlowScope`) with boundary interrupt events (for example, evacuation alarms), or attach `HermesAPI` actions when declarative rules need custom logic.
+- **Full Clipboard & Resizing:** Resize Flow nodes directly, use **`Auto Layout`** to arrange graphs left-to-right cleanly, and use **Undo/Redo** (`++ctrl+z++`/`++ctrl+y++`) and **Copy/Cut/Paste** (`++ctrl+c++`/`++ctrl+x++`/`++ctrl+v++`).
 
 ## 3. Grouping, Subgraphs & Reusable Templates
 

@@ -22,7 +22,8 @@ HERMES separates reusable code from element bindings so models stay modular and 
 - **Explorer Highlighting & `Used by:` Cross-References:** Jumping via Inspector **`Hooks -> + New Function`** or **`Def`** selects the exact `scripts/*.jl` file in the Explorer tree, scrolls directly to the function definition, and lists every element currently bound to it under `Used by:`.
 - **Two-Layer Context Autocomplete & `Essentials (~45)` Filter:** Toggle **`Essentials (~45)`** inside the right **Helpers** drawer to filter down to everyday `HermesAPI` helpers, or search the full catalog with 150 ms live autocomplete across helper signatures and Scene Element IDs.
 - **Structured Function Header Comments:** Functions created with **`+ New Function`** include plain-English parameter comments for `(station, item, sim)` plus tips on `println` and `log_event!`.
-- **Curated Snippet Templates:** Insert ready-to-adapt templates (`DES: Priority & Attribute Routing`, `Queue: Custom VIP / Preemptive Pull`, `Conveyor: Accumulate & Signal Downstream`, `Crowd: Threshold Evacuation Broadcast`, `V&V: Runtime Invariant Assertion`, and more) in one click.
+- **13 Curated Snippet Templates:** Insert ready-to-adapt, CI-verified templates covering DES priority routing, routing sequences & custom `.glb` meshes, Andon & ZPA overlays, shortest serpentine queue & floor heatmap triggers, waiting-zone batch release, CAD restricted-zone tracing (`set_agent_color!` / `show_agent_path!`), evacuation broadcasts, CFD interlocks, resource pools, and V&V invariants in one click.
+- **Live 2D/3D Visual FX Hooks:** Scripts can directly drive Studio's live visual diagnostics mid-run using `set_agent_color!`, `clear_agent_color!`, `show_agent_path!`, `set_crowd_heatmap!`, `set_crowd_color_lens!`, `set_andon_state!`, `set_conveyor_zpa_overlay!`, and `set_custom_mesh!`.
 
 ![Call Function Binding & Used By Cross-References](../assets/studio-guide/13_hooks_call_function_studio.png)
 
@@ -45,4 +46,4 @@ You do **not** need to stop or restart a long-running simulation to refine custo
   - Keep **AST Safe Mode** enabled for shared or untrusted scenes; disable it only for trusted local models that explicitly require extra Julia stdlib calls.
 - **Interactive Julia REPL:** Use the bottom REPL pane in **Script Studio** to evaluate quick expressions, inspect active module functions, and query live simulation metrics interactively under `UserModelModule`.
 
-Dive into all 310 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).
+Dive into all 357 helper functions and 25 recipes in [HermesAPI Scripting & Cookbook](../scripting/index.md).

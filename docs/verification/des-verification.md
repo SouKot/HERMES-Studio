@@ -96,8 +96,40 @@ Conveyor stations (`is_conveyor = true`) verify five deterministic kinematic inv
 
 See the [Reproducible Benchmarks](../benchmarks/index.md) page to run both serial and multi-threaded PDES 4-stage tandem conveyor benchmarks against `SimPy` on your own machine.
 
-!!! note "Output Analysis Roadmap (Post-`v0.2.x`)"
-    Single-run PASTA accumulators and Welch warm-up detection are production-ready today. Convenience helpers for automated multi-replication batch-means Student-$t$ intervals and input distribution KS/chi-square goodness-of-fit tests are tracked in the `SimDES.jl` v1.0 roadmap (and already available for crowd egress in [Crowd Verification](crowd-verification.md)).
+!!! note "Output Analysis & Multi-Seed Replications"
+    Single-run PASTA accumulators, `WelchDetector` warm-up detection, `batch_means_ci`, and multi-threaded `replicate_parallel` (exact 95% Student-$t$ confidence intervals, including per-sink, per-entity-type, and per-zone synchronized Common Random Numbers) are built into `SimCore.jl` + `SimDES.jl` alongside opt-in `SimTrace` recording and 10 Makie diagnostic recipes (`SimDESMakieExt`). Automated input distribution KS/chi-square goodness-of-fit helpers remain tracked on the pre-`v1.0` roadmap.
+
+---
+
+## 6. External Published Textbook & Cross-Simulator Verification
+
+Beyond analytical unit tests, HERMES Studio's full declarative discrete-event stack (distributions, batch/mixed arrivals, sequence-dependent changeovers, generalized failures, shift schedules, re-entrant routing sequences, combiners, separators, storage racks, path networks, forklifts/AGVs, and ZPA loop conveyors) is verified against **six canonical published industrial simulation benchmarks**[^kelton2015][^law2015][^smith2018][^bozer1984][^egbelu1984][^roser2001][^kopp2020].
+
+Every textbook model is cross-checked across 30 replications (95% Student-$t$ confidence intervals) against closed-form theory and/or an independent 50-replication Python reference discrete-event simulator (`Mersenne Twister` + `heapq` FEL):
+
+| Benchmark Case | Published Reference | Capabilities Exercised | HERMES 30-Rep 95% CI vs. Reference | PDES Parity | Status |
+| :--- | :--- | :--- | :--- | :---: | :---: |
+| **Electronic Assembly & Test** (`Models 4-1 → 4-3`) | Kelton, Sadowski & Zupick[^kelton2015] | Batch arrivals, `Weibull`/`Triangular`/`Exponential`, per-type service rules, calendar failures (`preempt_resume`), 1↔2-operator shift schedule (`finish_current`), 3-sink routing, 2-min transfer delays | Exits `3,193.6` vs. `3,190.5`; Sealer $L_q = 2.06 \pm 0.31$ vs. `1.92 ± 0.19`; all `88/88` KPI checks pass (`0` hooks) | `K = 7` **Bit-Exact** | **PASS** |
+| **Small Manufacturing System** (`Models 8-1 → 8-5`) | Kelton, Sadowski & Zupick[^kelton2015] | 3-part re-entrant routing sequences, `0.8×` faster parallel machine (`first_available`), guided cart fleet on path network, closed-loop free-flow & ZPA accumulating conveyors | Model `8-1` exits `141.4` vs. `139.7`; Model `8-2` guided cart util `35.62 ± 0.84%` vs. `35.32 ± 0.77%`; all `60/60` checks pass (`0` hooks) | `K = 6` **Bit-Exact** | **PASS** |
+| **5-Station Job Shop & Forklifts** (`Ch. 2.7 & Ch. 13`) | Law[^law2015] | 5 multi-machine stations (`3, 2, 4, 3, 1`), 3 job types, 2-Erlang per-step sequences, 2 manual forklifts + 2 licensed drivers, paired CRN what-if comparison | Classic TP `3.939 ± 0.028/hr` vs. `3.933 ± 0.021/hr` (Station 2 #1 bottleneck `97.0%` vs. `97.3%`); forklift util `20.2 ± 0.3%` vs. `20.3 ± 0.2%`; `+1` Station 2 reduces sojourn `-13.8%` (`sig=true`) | `K = 7` **Bit-Exact** | **PASS** |
+| **PCB Assembly, Palletizing & Packaging** (`Ch. 5–9`) | Smith, Sturrock & Kelton[^smith2018] | `BoardA/B` sequence-dependent changeovers, busy-time failures, 3-way QC/rework (`LogNormal`), 4-unit packing `Combiner`, accumulating `Conveyor`, `Separator` unpack, shared operator pool & shift break | Shipped `532.2 ± 12.5` vs. `527.3 ± 5.4`; SMT work `66.5%` (`66.1%`), setup `11.7%` (`11.8%`), fail `3.3%` (`3.5%`); operators `38.9%` (`38.7%`); `15/15` checks pass | Live == Fast Exact | **PASS** |
+| **Warehouse AS/RS, AGV Dispatch & Shifting Bottleneck** | Bozer & White[^bozer1984], Egbelu & Tanchoco[^egbelu1984], Roser et al.[^roser2001] | `10×5×2` `StorageRack` (`single_deep` & `lifo_deep`), Chebyshev `E(SC)`/`E(DC)` crane model, 4 automatic AGVs w/ intersection control areas (`nearest_idle` vs. `fifo`), 4-station finite-buffer active-period bottleneck detection | Rack `14.001 s` (`14.0 s`) & `18.001 s` (`18.0 s`); `E(SC) = 18.199 s` (`18.200 s`), `E(DC) = 24.489 s` (`24.516 s`); AGV `NV 48.1% < FIFO 50.6%` (`0` deadlocks); Roser ranks `M4` (`81.4%`) over blocked `M2` (`71.4%` active, `21.9%` blocked) and tracks shift to `M2` (`82.0%`) | 30-Rep CI Exact | **PASS** |
+| **Scaled Re-Entrant Semiconductor Fab** | Kopp et al. (*SMT2020*)[^kopp2020] | 22-element, 6-bay cleanroom, 2-layer re-entrant wafer lots, `45 s` inter-bay OHT transfers, EUV Lithography bottleneck w/ reticle setups & PM failures | Litho #1 bottleneck at `92.0%`, TP `16.71 lots/hr`, identical results between Interactive Studio and Fast Batch (`< 1e-9` delta) | `K = 9` **Bit-Exact** | **PASS** |
+
+---
+
+## 7. Multi-Core Conservative PDES Scaling & Replication Crossover
+
+Measured on an 8-core CPU (`julia -t 8`) with **100% bit-exact equivalence (`Serial == PDES-1T == PDES-2T == PDES-4T == PDES-8T`)** verified across every topology:
+
+| Workload | SubModels (`K`) / Min Lookahead | Events | Serial | PDES 1T | PDES 2T | PDES 4T | PDES 8T | Speedup vs. Serial |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Electronic Assembly (`4-2b`)** | `K = 7` / `120 s` | `39,148` | `0.24 M/s` (`161 ms`) | `1.54 M/s` | `2.33 M/s` | `2.32 M/s` | `2.26 M/s` | **`9.61×`** |
+| **Small Mfg (`8-1`)** | `K = 6` / `120 s` | `20,445` | `1.14 M/s` (`18 ms`) | `2.05 M/s` | `1.52 M/s` | `1.45 M/s` | `1.44 M/s` | **`1.80×`** |
+| **64-Zone Multi-Part Plant** (`service_time_by_type`) | `K = 8` / `20 s` | `3,088,597` | `5.42 M/s` (`570 ms`) | `5.98 M/s` (`517 ms`) | `10.19 M/s` (`303 ms`) | `16.59 M/s` (`186 ms`) | **`22.80 M/s`** (`135 ms`) | **`4.21×`** |
+| **Weak Scaling (`8 → 64` zones, `1 → 8` cores)** | `K = P` / `20 s` | `0.32M → 3.09M` | — | `7.30 M/s` (`44 ms`) | `10.92 M/s` (`65 ms`) | `15.41 M/s` (`97 ms`) | **`21.89 M/s`** (`141 ms`) | — |
+
+- **Automatic Execution Planning:** For multi-replication Monte Carlo studies (`n_replications >= 2`), HERMES Studio's execution planner automatically assigns one serial run per core (`cpu_outer_parallel` — completing 24 replications of the 6-bay semiconductor fab in `0.231 s` on 8 cores vs. `0.803 s` on 1 core, **`3.48×` speedup**). For single long-horizon multi-bay runs with sufficient lookahead event density, it switches automatically to multi-core `ConservativePDESEngine`.
 
 <!-- BEGIN:BIB_FOOTNOTES -->
 
@@ -110,5 +142,11 @@ See the [Reproducible Benchmarks](../benchmarks/index.md) page to run both seria
 [^cobham1954]: Cobham, Alan (1954). *Priority Assignment in Waiting Line Problems*. Journal of the Operations Research Society of America, Vol. 2(1), pp. 70–76. [DOI: 10.1287/opre.2.1.70](https://doi.org/10.1287/opre.2.1.70)
 [^lewis1979]: Lewis, Peter A. W. and Shedler, Gerald S. (1979). *Simulation of Nonhomogeneous Poisson Processes by Thinning*. Naval Research Logistics Quarterly, Vol. 26(3), pp. 403–413. [DOI: 10.1002/nav.3800260304](https://doi.org/10.1002/nav.3800260304)
 [^baccelli1989]: Baccelli, François and Makowski, Armand M. and Shwartz, Adam (1989). *The Fork-Join Queue and Related Systems with Synchronization Constraints: Stochastic Ordering and Computable Bounds*. Advances in Applied Probability, Vol. 21(3), pp. 629–660. [DOI: 10.2307/1427640](https://doi.org/10.2307/1427640)
+[^kelton2015]: Kelton, W. David and Sadowski, Randall P. and Zupick, Nancy B. (2015). *Simulation with Arena*. McGraw-Hill Education.
+[^smith2018]: Smith, Jeffrey S. and Sturrock, David T. and Kelton, W. David (2018). *Simio and Simulation: Modeling, Analysis, Applications*. Simio LLC.
+[^bozer1984]: Bozer, Yavuz A. and White, John A. (1984). *Travel-Time Models for Automated Storage/Retrieval Systems*. IIE Transactions, Vol. 16(4), pp. 329–338. [DOI: 10.1080/07408178408975252](https://doi.org/10.1080/07408178408975252)
+[^egbelu1984]: Egbelu, Pius J. and Tanchoco, Jose M. A. (1984). *Characterization of Automatic Guided Vehicle Dispatching Rules*. International Journal of Production Research, Vol. 22(3), pp. 359–374. [DOI: 10.1080/00207548408942459](https://doi.org/10.1080/00207548408942459)
+[^roser2001]: Roser, Christoph and Nakano, Masaru and Tanaka, Minoru (2001). *A Practical Bottleneck Detection Method*. Proceedings of the 2001 Winter Simulation Conference (WSC 2001), pp. 949–953. [DOI: 10.1109/WSC.2001.977398](https://doi.org/10.1109/WSC.2001.977398)
+[^kopp2020]: Kopp, Denny and Hassoun, Michael and Kalir, Adar and Mönch, Lars (2020). *SMT2020 –- A Semiconductor Manufacturing Testbed*. IEEE Transactions on Semiconductor Manufacturing, Vol. 33(4), pp. 522–531. [DOI: 10.1109/TSM.2020.3001933](https://doi.org/10.1109/TSM.2020.3001933)
 
 <!-- END:BIB_FOOTNOTES -->
